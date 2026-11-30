@@ -32,14 +32,14 @@ KINDS = {'trial': 'ניסוי', 'observational': 'מחקר תצפיתי', 'revie
          'correction': 'תיקון מאמר', 'protocol': 'רישום או פרוטוקול',
          'report': 'דוח', 'background': 'מקור רקע'}
 STATUSES = {'measured': 'ממצא מדוד', 'mixed': 'תוצאות מעורבות', 'indirect': 'תמיכה עקיפה',
-            'theory': 'מסגרת תיאורטית', 'preliminary': 'ראשוני', 'background': 'רקע בלבד',
-            'correction': 'תיקון', 'protocol': 'תכנון, לא תוצאה'}
+             'theory': 'מסגרת תיאורטית', 'preliminary': 'ראשוני', 'background': 'רקע בלבד',
+             'correction': 'תיקון', 'protocol': 'תכנון, לא תוצאה'}
 NAV = [('home', '', 'התחלה'), ('model', 'model/', 'המודל המלא'),
        ('research', 'research/', 'המחקרים'), ('results', 'results/', 'תוצאות'), ('process', 'process/', 'התהליך'),
        ('about', 'about/', 'איך לקרוא')]
 
 
-def public_model(text, base='/'):
+def public_model(text, base='/', preview=False):
     """Adapt publication links without changing the author's model principles."""
     text = text.split('\n## Sources')[0]
     text = text.replace('גרסת עבודה פנימית לעיון עם יאיר', 'גרסת עבודה מחקרית לעיון')
@@ -47,6 +47,10 @@ def public_model(text, base='/'):
     for target in ['research/evidence-map.md', 'research/sources.md']:
         text = text.replace('](' + target + ')', '](' + base + 'research/)')
     text = text.replace('](research/library.json)', '](' + base + 'assets/research.json)')
+    # Rewrite absolute production URLs to the current base (preview mode only)
+    if preview:
+        text = text.replace('](/breath-and-silence-site/research/)', '](' + base + 'research/)')
+        text = text.replace('](/breath-and-silence-site/assets/research.json)', '](' + base + 'assets/research.json)')
     return re.sub(r'\[(\d+)\]', lambda m: '<a class="cite" href="' + base +
                   'research/s' + m[1].zfill(3) + '/" aria-label="מקור ' +
                   m[1] + '">[' + m[1] + ']</a>', text)
@@ -68,17 +72,50 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
-def shell(title, body, base, active='home', route='', description='דממה חיה: המודל, המחקרים והתהליך. ממצאים, פרשנות והשערות - בנפרד.'):
-    nav = ''.join(f'<a href="{base}{path}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, path, label in NAV)
-    canonical = SITE_ORIGIN + base + route
+def preview_base_for_route(route: str) -> str:
+    """Compute the relative base prefix for a given output route in preview mode.
+
+    Examples:
+        'index.html' -> ''
+        'model/index.html' -> '../'
+        'research/index.html' -> '../'
+        'research/s001/index.html' -> '../../'
+        '404.html' -> ''
+    """
+    # Count directory depth (number of path segments before the filename)
+    # route is like 'research/s001/index.html' or 'index.html'
+    parts = route.split('/')
+    depth = len(parts) - 1  # number of directories
+    if depth == 0:
+        return ''
+    return '../' * depth
+
+
+def shell(title, body, base, active='home', route='', description='דממה חיה: המודל, המחקרים והתהליך. ממצאים, פרשנות והשערות - בנפרד.', preview=False):
+    # In preview mode, root-level pages (base='') that are not the home page
+    # need explicit 'index.html' for home links (brand and nav 'התחלה')
+    is_home_route = route in ('', 'index.html')
+    if preview and base == '' and not is_home_route:
+        home_href = 'index.html'
+    else:
+        home_href = base
+    nav = ''.join(f'<a href="{home_href if key == "home" else base}{path}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, path, label in NAV)
+    if preview:
+        canonical = ''
+        robots_meta = '<meta name="robots" content="noindex, nofollow">'
+        og_url = ''
+    else:
+        canonical = SITE_ORIGIN + base + route
+        robots_meta = ''
+        og_url = canonical
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} | דממה חיה</title><meta name="description" content="{esc(description)}">
-<meta name="theme-color" content="#214d3d"><link rel="canonical" href="{esc(canonical)}">
-<meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:title" content="{esc(title)} | דממה חיה"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(canonical)}">
+<meta name="theme-color" content="#214d3d">{robots_meta}{f'<link rel="canonical" href="{esc(canonical)}">' if canonical else ''}
+<meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:title" content="{esc(title)} | דממה חיה"><meta property="og:description" content="{esc(description)}">{f'<meta property="og:url" content="{esc(og_url)}">' if og_url else ''}
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="{base}assets/site.css"><link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml"><script src="{base}assets/site.js" defer></script></head>
-<body><a class="skip" href="#main">דילוג לתוכן</a><header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="{base}">דממה חיה<span>המודל · המחקר · התהליך</span></a><nav class="nav" aria-label="ניווט ראשי">{nav}</nav><details class="mobile-nav"><summary>תפריט</summary><nav aria-label="ניווט בנייד">{nav}</nav></details></div></header>
+<body><a class="skip" href="#main">דילוג לתוכן</a><header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="{home_href}">דממה חיה<span>המודל · המחקר · התהליך</span></a><nav class="nav" aria-label="ניווט ראשי">{nav}</nav><details class="mobile-nav"><summary>תפריט</summary><nav aria-label="ניווט בנייד">{nav}</nav></details></div></header>
 <main id="main" class="wrap">{body}</main>
 <footer class="site-footer"><div class="wrap footer-inner"><p>דממה חיה - אימון לשקט נפשי</p><a href="{REPO_URL}" target="_blank" rel="noopener noreferrer">קוד האתר ותיעוד</a></div></footer></body></html>'''
 
@@ -90,19 +127,19 @@ def page_head(title, description, base, parent=None):
     return f'<header class="page-head"><div class="breadcrumbs">{crumb}</div><h1>{esc(title)}</h1><p class="lead">{description}</p></header>'
 
 
-def render_reader(text, title, description, base, active, route, include_page_head=True):
+def render_reader(text, title, description, base, active, route, include_page_head=True, preview=False):
     md = markdown.Markdown(extensions=['extra', 'toc'], extension_configs={'toc': {'toc_depth': '1-2', 'title': ''}})
-    rendered = md.convert(public_model(text, base))
+    rendered = md.convert(public_model(text, base, preview))
     toc = getattr(md, 'toc', '').replace('class="toc"', 'class="toc-links"')
     heading = page_head(title, description, base) if include_page_head else ''
     body = heading + '<div class="reader-layout">' + f'<aside class="toc"><details open><summary>במסמך הזה</summary><div>{toc}</div></details></aside><article class="article">{rendered}</article></div>'
-    return shell(title, body, base, active, route)
+    return shell(title, body, base, active, route, preview=preview)
 
 
-def render_home(text, base):
+def render_home(text, base, preview=False):
     return render_reader(text, 'אימון לשקט נפשי',
                          'מה נדרש כדי ששקט עמוק יהפוך לשגרה?',
-                         base, 'home', '', include_page_head=False)
+                         base, 'home', '', include_page_head=False, preview=preview)
 
 
 RESULT_GROUPS = {
@@ -123,7 +160,7 @@ RESULTS_DISCLAIMER = (
 )
 
 
-def render_results(results, base):
+def render_results(results, base, preview=False):
     if not isinstance(results, dict) or results.keys() != RESULT_GROUPS.keys():
         raise ValueError('Results input must contain only the approved aggregate groups')
     groups = []
@@ -158,7 +195,7 @@ def render_results(results, base):
                       f'<ul class="result-measures">{"".join(measures)}</ul>{foot}</section>')
     disclaimer_html = f'<p class="results-disclaimer">{esc(RESULTS_DISCLAIMER)}</p>'
     body = '<article class="results-page"><h1>תוצאות</h1>' + ''.join(groups) + disclaimer_html + '</article>'
-    return shell('תוצאות', body, base, 'results', 'results/')
+    return shell('תוצאות', body, base, 'results', 'results/', preview=preview)
 
 
 def tags(record):
@@ -182,10 +219,10 @@ def generate_model_sources(model_text, records, base):
     cite_ids = set()
     for match in re.finditer(r'\[(\d+)\]', model_text):
         cite_ids.add(int(match.group(1)))
-    
+
     # Build a lookup dict
     records_by_id = {r['id']: r for r in records}
-    
+
     # Generate list for cited IDs that exist in records
     source_lines = []
     for cid in sorted(cite_ids):
@@ -193,13 +230,13 @@ def generate_model_sources(model_text, records, base):
             r = records_by_id[cid]
             sid = f'S{r["id"]:03d}'
             source_lines.append(f'{sid} — {esc(r["title"])} — <a href="{base}research/s{r["id"]:03d}/">{esc(r["title"])}</a>')
-    
+
     if source_lines:
         return '<div class="model-sources"><p>רשימת המקורות שלהלן כוללת את הפריטים המצוטטים בגוף המסמך:</p><ul>' + ''.join(f'<li>{line}</li>' for line in source_lines) + '</ul></div>'
     return ''
 
 
-def render_catalog(records, base):
+def render_catalog(records, base, preview=False):
     cards = []
     for r in records:
         search = ' '.join(str(r.get(k, '')) for k in ['title', 'summary_he', 'relevance_he', 'limitation_he', 'year', 'journal'])
@@ -208,10 +245,10 @@ def render_catalog(records, base):
     poptions = ''.join(f'<option value="{p}">{p} - {esc(t)}</option>' for p, (t, _) in PRINCIPLES.items())
     kop = ''.join(f'<option value="{k}">{esc(v)}</option>' for k, v in KINDS.items())
     body = page_head('המחקרים ומפת הראיות', 'המקורות מאורגנים לפי העקרונות שהם עוזרים לבחון. שיוך לעיקרון מציין רלוונטיות - לא בהכרח תמיכה חיובית או הוכחה סיבתית.', base) + f'''<div class="research-layout"><p class="legend">״ממצא מדוד״ מתאר מדידה שדווחה, לא דירוג איכות גבוה. ״תוצאות מעורבות״ שומר גם תוצאות אפס. פרוטוקול אינו תוצאה, תיקון אינו ניסוי נוסף ומקור רקע אינו ביסוס ראשי.</p><form id="source-filter" class="filters" role="search"><label for="search">חיפוש במקורות<input id="search" type="search" placeholder="למשל: עומק, חיוניות, קבלה, Dispenza" autocomplete="off"></label><label for="principle">עיקרון במודל<select id="principle"><option value="">כל העקרונות</option>{poptions}</select></label><label for="kind">סוג המקור<select id="kind"><option value="">כל הסוגים</option>{kop}</select></label><button type="reset" class="reset">איפוס</button></form><div class="results-line"><span id="result-count" role="status" aria-live="polite">{len(records)} מתוך {len(records)} מקורות</span><a href="{base}assets/research.json" download>נתוני המאגר</a></div><noscript><p class="noscript">המקורות זמינים במלואם גם בלי JavaScript; החיפוש והסינון דורשים הפעלתו.</p></noscript><p id="empty-results" class="empty" hidden>לא נמצאו מקורות התואמים לחיפוש. אפשר לנסות מונח אחר או לאפס את המסננים.</p><div id="sources">{''.join(cards)}</div></div>'''
-    return shell('המחקרים ומפת הראיות', body, base, 'research', 'research/')
+    return shell('המחקרים ומפת הראיות', body, base, 'research', 'research/', preview=preview)
 
 
-def render_source(r, base):
+def render_source(r, base, preview=False):
     sid = f'S{r["id"]:03d}'
     links = ''.join(f'<a href="{base}research/?p={esc(p)}">{esc(p)} - {esc(PRINCIPLES.get(p, (p, ""))[0])}</a>' for p in r['principles'])
     ids = []
@@ -221,19 +258,21 @@ def render_source(r, base):
     # Audit fix E: add background notice in heading for background items
     bg_notice = '<span class="background-notice"> — רקע בלבד</span>' if (r['evidence_status'] == 'background' or r['kind'] == 'background') else ''
     content = f'''<div class="source-detail"><header class="page-head"><div class="breadcrumbs"><a href="{base}">התחלה</a> / <a href="{base}research/">המחקרים</a> / <span dir="ltr">{sid}</span></div><div class="source-meta">{tags(r)}</div><h1><bdi>{esc(r['title'])}</bdi>{bg_notice}</h1><p><a href="{esc(r['url'])}" target="_blank" rel="noopener noreferrer">פתיחת המקור המקורי ↗</a></p></header><section><h2>מה מתועד במקור?</h2><p>{esc(r['summary_he'])}</p></section><section><h2>הקשר למודל</h2><p>{esc(r['relevance_he'])}</p><div class="principle-links">{links}</div></section><section><h2>המגבלה שחשוב לשמור</h2><p>{esc(r['limitation_he'])}</p></section><section><h2>זיהוי ביבליוגרפי</h2><dl><dt>מספר מקור</dt><dd dir="ltr">{sid}</dd><dt>שנה</dt><dd>{esc(r['year'] or 'לא צוינה ברשומה')}</dd><dt>פרסום</dt><dd><bdi>{esc(r['journal'] or 'ראו בקישור למקור')}</bdi></dd>{''.join(ids)}</dl></section><div class="note"><p>הסיכום מציג מה שנמדד ואת הרלוונטיות האפשרית. הוא אינו אישור לכל טענות המחברים, הוכחה לכל המודל או הנחיה לאמץ פרוטוקול מחקרי.</p></div><a href="{base}research/">← חזרה לכל המקורות</a></div>'''
-    return shell(sid + ' - ' + r['title'], content, base, 'research', f'research/s{r["id"]:03d}/')
+    return shell(sid + ' - ' + r['title'], content, base, 'research', f'research/s{r["id"]:03d}/', preview=preview)
 
 
-def render_about(base):
+def render_about(base, preview=False):
     body = page_head('איך לקרוא את המידע', 'ממצאים, פרשנות והשערות - באותו מרחב, אך לא באותה רמת ודאות.', base) + '''<article class="about-content"><h2>שלוש שכבות של טענה</h2><p><strong>ממצא:</strong> מה שהמחקר מדד ומצא באוכלוסייה, בהשוואה ובזמן המסוימים. <strong>פרשנות:</strong> הדרך שבה הממצא עשוי להתחבר לעיקרון במודל. <strong>השערה:</strong> קשר מוצע שנותר לבדיקה, כגון תפקידו הסיבתי הייחודי של עומק השקט.</p><h2>איכות המחקר וישירותו אינן אותו דבר</h2><p>ניסוי מבוקר יכול לבדוק רכיב רחוק מהתהליך שלנו, ופיילוט קטן יכול להיות קרוב מאוד לחוויה המדוברת. לכן אין ציון יחיד שמחליף קריאת שיטה, תוצאה ומגבלה. פרסום בכתב עת אינו אישור לכל פרשנות; זיקה מסחרית אינה פסילה אוטומטית, אך היא מידע רלוונטי.</p><h2>מה נכלל במאגר?</h2><p>ניסויים, מחקרים תצפיתיים, סקירות, מודלים תיאורטיים, פיילוטים, פרה־פרינטים, דיווחים חווייתיים, תיקוני מאמרים ופרוטוקולים. פריטים מהסבבים השונים אוחדו לפי מזהים וכותרות; מקורות רקע נשמרו אך מסומנים ואינם מוצגים כניסויים תומכים.</p><h2>מה נשמר במילים המקוריות?</h2><p>״המוח מתמכר לרעש״, ״סטרס לא מודע כרוני״ ו״שחרור מטען לא מודע״ הם מונחי המודל של יאיר. השימוש בהם אינו אבחנה קלינית של כל אדם. ״המון אנרגיה״ הוא ניסוח איכותני, ולא מדידה של רוב תקציב האנרגיה.</p><h2>בחירה ובטיחות</h2><p>המידע אינו תחליף לייעוץ או לטיפול, ואינו פרוטוקול נשימה. אין חובה לעצום עיניים, לחוות עומק, לשתף, לקבל מגע או להגיע לפורקן. דימוי של הילד הפנימי אינו ראיה לזיכרון היסטורי. במצוקה יש לפנות לתמיכה אנושית מתאימה, לא להעמיק תרגיל כדי ״להצליח״.</p><h2>פרטיות</h2><p>האתר אינו מכיל נתוני משתתפים ואינו אוסף תשובות לסקר או פרטים אישיים. החיפוש מתבצע בדפדפן ללא שליחת מונחי החיפוש לשירות חיפוש. אין בו כלי אנליטיקה חיצוני. GitHub עשויה לתעד בקשות אירוח בהתאם למדיניותה.</p><h2>מקור ושינויים</h2><p>האתר הוא תוצר פרסום נבחר של חומרי הקורס. הוא כולל סיכומים וקישורים למאמרים המקוריים, לא הפצה של ארכיון הטקסטים המלאים. שינוי במסקנה אמור לשמור גם את הממצא המגביל ולא להחליף בשקט את המודל או להבטיח תוצאה.</p></article>'''
-    return shell('איך לקרוא את המידע', body, base, 'about', 'about/')
+    return shell('איך לקרוא את המידע', body, base, 'about', 'about/', preview=preview)
 
 
-def build_site(content_dir, output, base='/'):
+def build_site(content_dir, output, base='/', preview=False):
     content_dir, output = Path(content_dir), Path(output)
-    base = '/' + base.strip('/') + '/' if base.strip('/') else '/'
-    if not re.fullmatch(r'/[A-Za-z0-9/_-]*', base):
-        raise ValueError('Invalid site base path')
+    # Validate and normalize base for production mode
+    if not preview:
+        base = '/' + base.strip('/') + '/' if base.strip('/') else '/'
+        if not re.fullmatch(r'/[A-Za-z0-9/_-]*', base):
+            raise ValueError('Invalid site base path')
     records = json.loads((content_dir / 'research.json').read_text(encoding='utf-8'))
     if not isinstance(records, list) or any(not isinstance(r, dict) or set(r) != PUBLIC_KEYS for r in records):
         raise ValueError('Research input must contain only the complete public field allowlist')
@@ -247,7 +286,6 @@ def build_site(content_dir, output, base='/'):
     model = (content_dir / 'model.md').read_text(encoding='utf-8')
     homepage = (content_dir / 'homepage.md').read_text(encoding='utf-8')
     preparation = (content_dir / 'preparation.md').read_text(encoding='utf-8')
-    results = render_results(json.loads((content_dir / 'results.json').read_text(encoding='utf-8')), base)
     manifest = output / 'site-manifest.json'
     old_generated = json.loads(manifest.read_text(encoding='utf-8')) if manifest.exists() else []
     if not isinstance(old_generated, list) or any(not isinstance(p, str) for p in old_generated):
@@ -261,36 +299,97 @@ def build_site(content_dir, output, base='/'):
     for name in ['site.css', 'site.js', 'favicon.svg']:
         shutil.copyfile(ROOT / 'assets' / name, assets / name)
     (assets / 'research.json').write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding='utf-8')
-    model_rendered = render_reader(model, 'מסמך היסוד המלא', 'שבעת עקרונות המודל והמחקרים הקשורים אליהם.', base, 'model', 'model/')
+
+    # Prepare pages with per-route base prefix for preview mode
+    if preview:
+        # Compute per-route base prefixes
+        route_bases = {}
+        # We'll compute these as we build the pages dict
+        pages = {}
+    else:
+        pages = {}
+
+    # Build pages that don't depend on route-specific base first
+    # For production, base is the same for all pages
+    # For preview, we need per-route base
+
+    # First pass: collect all routes
+    all_routes = [
+        'index.html',
+        'model/index.html',
+        'research/index.html',
+        'results/index.html',
+        'about/index.html',
+        'process/index.html',
+        'preparation/index.html',
+        '404.html',
+    ]
+    for r in records:
+        all_routes.append(f'research/s{r["id"]:03d}/index.html')
+
+    # Compute per-route base for preview
+    if preview:
+        route_bases = {route: preview_base_for_route(route) for route in all_routes}
+
+    # Now render all pages with their specific base
+    def get_base(route):
+        return route_bases.get(route, '') if preview else base
+
+    results = render_results(json.loads((content_dir / 'results.json').read_text(encoding='utf-8')),
+                             get_base('results/index.html'), preview)
+
+    model_rendered = render_reader(model, 'מסמך היסוד המלא', 'שבעת עקרונות המודל והמחקרים הקשורים אליהם.',
+                                    get_base('model/index.html'), 'model', 'model/', preview=preview)
     # Audit fix B: append generated source list to model page (public_model strips after ## Sources)
-    model_sources_html = generate_model_sources(model, records, base)
+    model_sources_html = generate_model_sources(model, records, get_base('model/index.html'))
     if model_sources_html:
         # Insert before </main> in the shell
         model_rendered = model_rendered.replace('</main>', model_sources_html + '</main>')
-    
+
     pages = {
-        'index.html': render_home(homepage, base),
+        'index.html': render_home(homepage, get_base('index.html'), preview),
         'model/index.html': model_rendered,
-        'research/index.html': render_catalog(records, base),
+        'research/index.html': render_catalog(records, get_base('research/index.html'), preview),
         'results/index.html': results,
-        'about/index.html': render_about(base),
+        'about/index.html': render_about(get_base('about/index.html'), preview),
     }
     process = model.partition('<a id="process"></a>')[2].split('<a id="conclusion"></a>', 1)[0]
-    pages['process/index.html'] = render_reader(process, 'מה קורה במפגש', 'נשימה, חיבור לילד הפנימי ושהייה בדממה.', base, 'process', 'process/')
-    pages['preparation/index.html'] = render_reader(preparation, 'לקראת המפגש', 'בחירות פשוטות שאפשר לנסות לקראת התרגול.', base, '', 'preparation/')
-    pages['404.html'] = shell('העמוד לא נמצא', page_head('העמוד לא נמצא', 'אפשר לחזור למסמך המודל או לחפש במאגר המחקרים.', base) + f'<div class="actions"><a class="button" href="{base}">חזרה להתחלה</a><a class="button secondary" href="{base}research/">חיפוש במחקרים</a></div>', base)
+    pages['process/index.html'] = render_reader(process, 'מה קורה במפגש', 'נשימה, חיבור לילד הפנימי ושהייה בדממה.',
+                                                 get_base('process/index.html'), 'process', 'process/', preview=preview)
+    pages['preparation/index.html'] = render_reader(preparation, 'לקראת המפגש', 'בחירות פשוטות שאפשר לנסות לקראת התרגול.',
+                                                     get_base('preparation/index.html'), '', 'preparation/', preview=preview)
+    # In preview mode, root-level pages have empty base; use explicit 'index.html' for home link
+    base_404 = get_base('404.html')
+    home_href = base_404 if base_404 else ('index.html' if preview else '/')
+    # For breadcrumb in preview, root-level pages need explicit 'index.html'
+    breadcrumb_base = home_href if preview and base_404 == '' else base_404
+    # Production 404 must stay byte-identical to committed file:
+    # - canonical/og:url at site root (route='')
+    # - home nav aria-current="page" (active='home')
+    # Preview 404 uses active='404' and route='404.html' for correct preview URLs
+    active_404 = '404' if preview else 'home'
+    route_404 = '404.html' if preview else ''
+    pages['404.html'] = shell('העמוד לא נמצא', page_head('העמוד לא נמצא', 'אפשר לחזור למסמך המודל או לחפש במאגר המחקרים.', breadcrumb_base) + f'<div class="actions"><a class="button" href="{home_href}">חזרה להתחלה</a><a class="button secondary" href="{base_404}research/">חיפוש במחקרים</a></div>', base_404, active=active_404, route=route_404, preview=preview)
     for r in records:
-        pages[f'research/s{r["id"]:03d}/index.html'] = render_source(r, base)
+        route = f'research/s{r["id"]:03d}/index.html'
+        pages[route] = render_source(r, get_base(route), preview)
+
     for route, content in pages.items():
         target = output / route
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding='utf-8')
     (output / '.nojekyll').write_text('', encoding='utf-8')
-    urls = [SITE_ORIGIN + base + (p[:-10] if p.endswith('index.html') else p) for p in pages if p != '404.html']
-    (output / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + esc(u) + '</loc></url>' for u in urls) + '</urlset>', encoding='utf-8')
-    (output / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + SITE_ORIGIN + base + 'sitemap.xml\n', encoding='utf-8')
-    generated = set(pages) | {'.nojekyll', 'sitemap.xml', 'robots.txt', 'assets/site.css',
+    if not preview:
+        urls = [SITE_ORIGIN + base + (p[:-10] if p.endswith('index.html') else p) for p in pages if p != '404.html']
+        (output / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + esc(u) + '</loc></url>' for u in urls) + '</urlset>', encoding='utf-8')
+        (output / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + SITE_ORIGIN + base + 'sitemap.xml\n', encoding='utf-8')
+    else:
+        # Preview: no sitemap, restrictive robots
+        (output / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf-8')
+    generated = set(pages) | {'.nojekyll', 'robots.txt', 'assets/site.css',
                               'assets/site.js', 'assets/favicon.svg', 'assets/research.json'}
+    if not preview:
+        generated |= {'sitemap.xml'}
     for name in set(old_generated) - generated:
         stale = output / name
         if stale.is_file():
@@ -311,8 +410,9 @@ def main():
     parser.add_argument('--content', type=Path, default=ROOT / 'content')
     parser.add_argument('--output', type=Path, default=ROOT / 'docs')
     parser.add_argument('--base', default='/breath-and-silence-site/')
+    parser.add_argument('--preview', action='store_true', help='Build preview with relative URLs and noindex')
     args = parser.parse_args()
-    print(json.dumps(build_site(args.content, args.output, args.base), ensure_ascii=False))
+    print(json.dumps(build_site(args.content, args.output, args.base, args.preview), ensure_ascii=False))
 
 
 if __name__ == '__main__':
