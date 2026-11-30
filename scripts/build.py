@@ -39,7 +39,7 @@ NAV = [('home', '', 'התחלה'), ('model', 'model/', 'המודל המלא'),
        ('about', 'about/', 'איך לקרוא')]
 
 
-def public_model(text, base='/'):
+def public_model(text, base='/', preview=False):
     """Adapt publication links without changing the author's model principles."""
     text = text.split('\n## Sources')[0]
     text = text.replace('גרסת עבודה פנימית לעיון עם יאיר', 'גרסת עבודה מחקרית לעיון')
@@ -47,9 +47,10 @@ def public_model(text, base='/'):
     for target in ['research/evidence-map.md', 'research/sources.md']:
         text = text.replace('](' + target + ')', '](' + base + 'research/)')
     text = text.replace('](research/library.json)', '](' + base + 'assets/research.json)')
-    # Rewrite absolute production URLs to the current base (works for both production and preview)
-    text = text.replace('](/breath-and-silence-site/research/)', '](' + base + 'research/)')
-    text = text.replace('](/breath-and-silence-site/assets/research.json)', '](' + base + 'assets/research.json)')
+    # Rewrite absolute production URLs to the current base (preview mode only)
+    if preview:
+        text = text.replace('](/breath-and-silence-site/research/)', '](' + base + 'research/)')
+        text = text.replace('](/breath-and-silence-site/assets/research.json)', '](' + base + 'assets/research.json)')
     return re.sub(r'\[(\d+)\]', lambda m: '<a class="cite" href="' + base +
                   'research/s' + m[1].zfill(3) + '/" aria-label="מקור ' +
                   m[1] + '">[' + m[1] + ']</a>', text)
@@ -128,7 +129,7 @@ def page_head(title, description, base, parent=None):
 
 def render_reader(text, title, description, base, active, route, include_page_head=True, preview=False):
     md = markdown.Markdown(extensions=['extra', 'toc'], extension_configs={'toc': {'toc_depth': '1-2', 'title': ''}})
-    rendered = md.convert(public_model(text, base))
+    rendered = md.convert(public_model(text, base, preview))
     toc = getattr(md, 'toc', '').replace('class="toc"', 'class="toc-links"')
     heading = page_head(title, description, base) if include_page_head else ''
     body = heading + '<div class="reader-layout">' + f'<aside class="toc"><details open><summary>במסמך הזה</summary><div>{toc}</div></details></aside><article class="article">{rendered}</article></div>'
