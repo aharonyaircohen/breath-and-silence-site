@@ -11,6 +11,47 @@ from test_build import builder
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '/breath-and-silence-site/'
 
+# Approved 11:14 method wording (method-wording-approved-2026-11-30.md). Kept
+# verbatim so a later edit to the public snapshot cannot silently drift.
+TEXT1 = (
+    '«דממה חיה» היא שיטה של עבודת נשימה פעילה, מעמיקה, מדורגת ורציפה, שבניתי בשביל כניסה לשקט. «אתגר מסע בנשימה» הוא התהליך הראשון שלה: שבעה ערבים רצופים של מפגשים חיים.',
+    'זו לא הרפיה. נושמים באופן פעיל ועוצמתי, בתהליך מדורג שנבנה ערב אחרי ערב, ובכל פעם נכנסים עמוק יותר. משם נכנסים לדממה, ובסוף חוזרים בהדרגה לשגרה.',
+    'עבודה עוצמתית דורשת אחריות: כל משתתף עובד לפי הגבולות שלו, ואפשר להאט, לדלג על חלק או לעצור בכל רגע.',
+    'למה שבעה ערבים ברצף? אחרי הרבה תהליכים, טיפולים, קורסים ומחקר, ראיתי שוב ושוב שרגיעה שאחרי מפגש חד־פעמי נוטה להתפוגג מהר. לכן כאן לא עושים תהליך אחד. חוזרים כל ערב, שבוע שלם, כדי שהשקט ייעשה מוכר יותר.',
+)
+TEXT2 = ('המחקרים שאספנו לא בדקו את «דממה חיה» עצמה, אבל הם נוגעים ברכיבים שלה. '
+         'במחקרים על נשימה איטית נמצאה הפחתה מתונה ברגשות שליליים בטווח הקצר. '
+         'בתוכניות מדיטציה ומיינדפולנס של תרגול יומי במשך חמישה ימים עד שבוע נמדד שיפור בקשב, '
+         'בחלק ממדדי מצב הרוח ובחיוניות. לגבי דעיכה, האנלוגיה הקרובה היא חופשה. '
+         'אצל מי שתיארו את החופשה שלהם כרגועה מאוד, היתרון באושר דעך לרמה שלפני החופשה '
+         'בתוך כשמונה שבועות. אצל מתרגלים מנוסים, חופשה או ריטריט שכללו מדיטציה נקשרו '
+         'לפחות עייפות ולרווחה טובה יותר כעבור עשרה שבועות, יותר מחופשה בלי מדיטציה. '
+         'במחקרים שאספנו אין השוואה בין מפגש אחד לשבוע רצוף, ולכן הממצאים האלה לא מוכיחים '
+         'מה יקרה בשיטה ולא מבטיחים שינוי קבוע. למחקרים המלאים: קישור ל-/research/.')
+FIELD_INSIGHT = TEXT1[3]
+
+
+class ParagraphText(HTMLParser):
+    """Collect text of each rendered paragraph, including text inside links."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.paragraphs = []
+        self.current = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'p':
+            self.current = []
+
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'p' and self.current is not None:
+            self.paragraphs.append(''.join(self.current))
+            self.current = None
+
 
 class Page(HTMLParser):
     def __init__(self):
@@ -144,6 +185,66 @@ class ApprovedPublicationTests(unittest.TestCase):
             self.assertIn('dir="rtl"', text)
             self.assertEqual(page.unsafe_scripts, [], str(file))
             self.assertEqual(page.inline_handlers, [], str(file))
+
+    def test_results_disclaimer_text_is_locked(self):
+        html = (self.output / 'results/index.html').read_text()
+        self.assertIn(
+            '<p class="results-disclaimer">הבהרה: הממוצעים מבוססים על דיווח עצמי של 5 משתתפים, '
+            'ללא קבוצת ביקורת וללא מעקב. אין לראות בהם ממצא מבוקר או ראיה לשינוי מובטח.</p>',
+            html,
+        )
+
+    def test_approved_1124_wording_and_research_link(self):
+        path = self.output / 'index.html'
+        home = path.read_text()
+        parsed = ParagraphText()
+        parsed.feed(home)
+        self.assertIn('\n'.join(TEXT1), parsed.paragraphs)
+        self.assertIn(TEXT2 + '\n(מקורות: S108, S010, S051, S074, S072)', parsed.paragraphs)
+        self.assertLess(home.index('\n'.join(TEXT1)), home.index('מה אומר המחקר</h2>'))
+        self.assertLess(home.index('מה אומר המחקר</h2>'), home.index(TEXT2[:40]))
+        self.assertIn('למחקרים המלאים: <a href="research/">קישור ל-/research/</a>.', home)
+        self.assertIn('research/', self.pages[path].links)
+        for source_id in ('S108', 'S010', 'S051', 'S074', 'S072'):
+            self.assertIn(source_id, home)
+
+    def test_model_opener_and_single_generated_source_list(self):
+        model = (self.output / 'model/index.html').read_text()
+        self.assertIn('מסמך זה הוא הבסיס של שיטת «דממה חיה».', model)
+        self.assertIn('«אתגר מסע בנשימה» הוא התהליך הראשון שנבנה עליו', model)
+        self.assertNotIn('שיטת «דממה חיה**.', model)
+        sentence = 'רשימת המקורות שלהלן כוללת את הפריטים המצוטטים בגוף המסמך:'
+        self.assertEqual(model.count(sentence), 1)
+        self.assertIn('<div class="model-sources">', model)
+        generated = model.split('<div class="model-sources">', 1)[1]
+        self.assertIn(f'href="{BASE}research/s108/"', generated)
+
+    def test_p7_evidence_cites_s108_and_field_insight_stays_separate(self):
+        model = (self.output / 'model/index.html').read_text()
+        heading = model.index('>12. P7 - שיפור, שימור ודעיכה</h2>')
+        field_start = model.index('<strong>תובנת שדה (לא ממצא מחקרי):</strong>')
+        evidence = model[heading:field_start]
+        self.assertIn(f'href="{BASE}research/s108/"', evidence)
+        self.assertIn('[108]', evidence)
+        parsed = ParagraphText()
+        parsed.feed(model)
+        field_paragraphs = [p for p in parsed.paragraphs if FIELD_INSIGHT in p]
+        self.assertEqual(field_paragraphs, ['תובנת שדה (לא ממצא מחקרי):\n' + FIELD_INSIGHT])
+        self.assertNotIn('[108]', field_paragraphs[0])
+        self.assertNotIn('חמישה ימי IBMT', field_paragraphs[0])
+
+    def test_background_items_are_labeled_and_styles_are_published(self):
+        catalog = (self.output / 'research/index.html').read_text()
+        for source_id in ('S025', 'S006'):
+            marker = f'<span class="source-id" dir="ltr">{source_id}</span>'
+            card = catalog[catalog.index(marker):]
+            self.assertIn('<span class="tag background">רקע בלבד</span>', card[:600])
+            detail = (self.output / f'research/s{int(source_id[1:]):03d}/index.html').read_text()
+            self.assertIn('<span class="background-notice"> — רקע בלבד</span>', detail)
+        css = (self.output / 'assets/site.css').read_text()
+        self.assertEqual(css, (ROOT / 'assets/site.css').read_text())
+        for selector in ('.tag.background', '.background-notice', '.results-disclaimer', '.model-sources'):
+            self.assertIn(selector, css)
 
 
 if __name__ == '__main__':
