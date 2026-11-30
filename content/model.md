@@ -3,6 +3,8 @@
 
 **ליבת הרעיון:** המודל מציע שהמערכת יכולה ללמוד לחפש ולהחזיק רעש, גירויים ודריכות, ושאימון חוזר במפגש עם שקט עמוק יכול לעזור לה ללמוד מצב פנימי אחר, לרבות דממה ללא מחשבה. יאיר משער שמוח במצב אידיאלי יכול להישאר כך כ־20 דקות ברצף; זהו כיוון לאימון ולמחקר, לא מצב בריאות אידיאלי מוכח. המטרה היא יותר מרגיעה באותו ערב: נגישות לשקט, שינוי במצב הבסיס ובתגובה לדרישות, ואפשרות ליותר חיוניות ותפקוד.
 
+**מסמך זה הוא הבסיס של שיטת «דממה חיה**. «אתגר מסע בנשימה» הוא התהליך הראשון שנבנה עליו — ראו את תיאור השיטה ב[דף הבית](../).
+
 ### ניווט
 - [א. המודל](#model)
 - [ב. הביסוס המחקרי לפי עקרונות](#evidence)
@@ -49,7 +51,7 @@
 
 **ההשלכה המוצעת:** המערכת מחזיקה דריכות והפעלה גם כשאין צורך מיידי בהן. לפי המודל, הדבר מכביד על משאבי הגוף, על הקשב ועל תחושת החיוניות.
 
-**האימון המוצע:** תרגול חוזר המשלב נשימה, עבודה עם הדמיון, חיבור לילד בלב ושהייה בדממה. הרצף שנדון מתחיל בנשימה, ממשיך בעבודה החווייתית ונפתח לשהייה בשקט; אין לקבוע כאן שיטת נשימה או להעמיק אותה מעבר להכשרה ולמסגרת המתאימות.
+**האימון המוצע:** תרגול חוזר המשלב עבודת נשימה פעילה, מעמיקה, מדורגת ורציפה, עבודה עם הדמיון, חיבור לילד בלב ושהייה בדממה. הרצף שנדון מתחיל בנשימה, ממשיך בעבודה החווייתית ונפתח לשהייה בשקט; אין לקבוע כאן שיטת נשימה או להעמיק אותה מעבר להכשרה ולמסגרת המתאימות.
 
 **שני תהליכים שעשויים להשתלב:**
 - הליבה: היכרות חוזרת עם שקט והעמקה בו, לרבות שהייה ללא מחשבה, כך שהיכולת נעשית מוכרת ונגישה יותר.
@@ -250,6 +252,15 @@ HeartMath מציעה אימון חוזר ברגש רגוע או חיובי וב�
 
 במחקר דיספנזה בן ארבעת הימים, אצל המשיבים במעקב חצי שנה נשמר שיפור בחלק ממדדי התסמינים, ולא בכולם. נמצאו אי־התאמות בין התקציר לבין טבלת המעקב; אין להסתמך על התקציר כדי להבטיח שימור רחב. דיווח QUANTUM ורישום המחקר מתעדים איסוף או תכנון מעקב, לא כשלעצמם גודל תועלת מתמשך.[79][87][88]
 
+**תובנת שדה (לא ממצא מחקרי):**  
+למה שבעה ערבים ברצף? אחרי הרבה תהליכים, טיפולים, קורסים ומחקר, ראיתי שוב ושוב שרגיעה שאחרי מפגש חד־פעמי נוטה להתפוגג מהר. לכן כאן לא עושים תהליך אחד. חוזרים כל ערב, שבוע שלם, כדי שהשקט ייעשה מוכר יותר.
+
+**אנלוגיה מוגבלת (לא ראיה לשיטה):**  
+במחקר חופשות תצפיתי מ־2010, יתרון האושר לאחר חופשה רגועה מאוד דעך לרמת טרום־החופשה בתוך כשמונה שבועות. זו אנלוגיה לדעיכה אחרי חוויה נינוחה, לא מדידה של השיטה.[74]
+
+**פער בראיות:**  
+במחקרים שאספנו אין השוואה בין מפגש אחד לשבוע רצוף.
+
 ### התחזית שלנו
 
 בחזרה לשגרה חוזרים גם הדרישות והגירויים. מה שנשמר לצד המשך תרגול ומה שנשמר אחרי הפסקה הם היבטים שונים של הטמעה.
@@ -271,11 +282,11 @@ HeartMath מציעה אימון חוזר ברגש רגוע או חיובי וב�
 <a id="process"></a>
 ## ג. התהליך
 
-המפגש מתחיל בהתמצאות ובנשימה. אחריה יש הזמנה לחיבור בדמיון עם הילד הפנימי, להקשבה ולתמיכה פנימית. משם עוברים לשהייה בדממה, ובסיום חוזרים בהדרגה לתנועה ולשגרה.
+המפגש מתחיל בהתמצאות ובעבודת נשימה פעילה, מעמיקה, מדורגת ורציפה. אחריה יש הזמנה לחיבור בדמיון עם הילד הפנימי, להקשבה ולתמיכה פנימית. משם עוברים לשהייה בדממה, ובסיום חוזרים בהדרגה לתנועה ולשגרה.
 
 ### בחירה בתרגול
 
-אפשר להישאר בעיניים פתוחות ובנשימה טבעית, לדלג על חלק או לעצור בכל רגע. העבודה עם הילד הפנימי היא חווייתית; אין צורך לחפש זיכרון, לשתף או לחוות תגובה מסוימת. אם עולה מצוקה, אפשר להפסיק ולפנות לתמיכה אנושית מתאימה.
+אפשר להישאר בעיניים פתוחות, להאט, לדלג על חלק או לעצור בכל רגע. העבודה עם הילד הפנימי היא חווייתית; אין צורך לחפש זיכרון, לשתף או לחוות תגובה מסוימת. אם עולה מצוקה, אפשר להפסיק ולפנות לתמיכה אנושית מתאימה.
 
 [הכנה למפגש: סביבה, שינה וקפאין](../preparation/)
 
@@ -294,4 +305,115 @@ HeartMath מציעה אימון חוזר ברגש רגוע או חיובי וב�
 - [ספריית המקורות: שיטות, תוצאות, מגבלות ופסקאות שאומתו](/breath-and-silence-site/research/)
 - [נתוני הספרייה המאוחדת](/breath-and-silence-site/assets/research.json)
 
-רשימת המקורות שלהלן כוללת את הפריטים המצוטטים בגוף המסמך. הקטלוג המלא כולל גם מקורות רלוונטיים נוספים וקישורי רקע שלא קיבלו מעמד של ביסוס ראשי.
+רשימת המקורות שלהלן כוללת את הפריטים המצוטטים בגוף המסמך:
+S001 — The energetic cost of allostasis and allostatic load — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC10082134)  
+S002 — Generalized Unsafety Theory of Stress: Unsafe Environments and Conditions, and the Default Stress Response — [מקור](https://www.mdpi.com/1660-4601/15/3/464)  
+S005 — Cellular allostatic load is linked to increased energy expenditure and accelerated biological aging — [מקור](https://europepmc.org/article/MED/37423094)  
+S010 — Short-term meditation training improves attention and self-regulation — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC2040428)  
+S011 — Central and autonomic nervous system interaction is altered by short-term meditation — [מקור](https://pubmed.ncbi.nlm.nih.gov/19451642)  
+S012 — Effect of breathwork on stress and mental health: A meta-analysis of randomised-controlled trials — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC9828383)  
+S018 — Heart rate variability is enhanced during mindfulness practice: A randomized controlled trial involving a 10-day online-based mindfulness intervention — [מקור](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0243488)  
+S019 — The Effects of Mindfulness and Meditation on Vagally Mediated Heart Rate Variability: A Meta-Analysis — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC8243562)  
+S021 — An explorative study of metabolic responses to mental stress and yoga practices in yoga practitioners, non-yoga practitioners and individuals with metabolic syndrome — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC4247158)  
+S022 — The effect of long term combined yoga practice on the basal metabolic rate of healthy adults — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC1564415)  
+S023 — The Effects of an Online Yoga Nidra Meditation on Subjective Well-Being and Diurnal Salivary Cortisol: A Randomised Controlled Trial — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC12080877)  
+S024 — Improved sleep, cognitive processing and enhanced learning and memory task accuracy with Yoga nidra practice in novices — [מקור](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0294678)  
+S027 — Oxygen consumption and respiration following two yoga relaxation techniques — [מקור](https://pubmed.ncbi.nlm.nih.gov/11218923)  
+S028 — Neural and molecular changes during a mind-body reconceptualization, meditation, and open label placebo healing retreat: an observational study — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC12592435/)  
+S029 — Effects of a 7-Day Meditation Retreat on the Brain Function of Meditators and Non-Meditators During an Attention Task — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6004402)  
+S030 — Inducing unconscious stress: Cardiovascular activity in response to subliminal presentation of threatening and neutral words — [מקור](https://pubmed.ncbi.nlm.nih.gov/28497544)  
+S031 — Does unconscious stress play a role in prolonged cardiovascular stress recovery? — [מקור](https://pubmed.ncbi.nlm.nih.gov/25100269)  
+S032 — Smartphone Restriction and Its Effect on Subjective Withdrawal Related Scores — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6099124)  
+S033 — Smartphone screen time reduction improves mental health: a randomized controlled trial — [מקור](https://bmcmedicine.biomedcentral.com/articles/10.1186/s12916-025-03944-z)  
+S034 — Alpha and theta oscillations are inversely related to progressive levels of meditation depth — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC8633885)  
+S035 — Emotional Changes during Imagery Rescripting of Aversive Social Memories in Social Anxiety Disorder: A Randomized Controlled Trial — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC11332311)  
+S036 — Imagine yourself as a little girl…—efficacy and psychophysiology of imagery techniques targeting adverse autobiographical childhood experiences- multi-arm randomised controlled trial — [מקור](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2025.1710963/full)  
+S037 — Alterations in Resting-State Functional Connectivity Link Mindfulness Meditation With Reduced Interleukin-6: A Randomized Controlled Trial — [מקור](https://pubmed.ncbi.nlm.nih.gov/27021514)  
+S038 — Life in HD: An Investigation of the Jhanas' Impact on Jhourney Retreat Attendees — [מקור](https://jhourney.io/blog/life-in-hd-an-investigation-of-the-jhanas-impact-on-jhourney-retreat-attendees)  
+S039 — Author Correction: Neural and molecular changes during a mind-body reconceptualization, meditation, and open label placebo healing retreat: an observational study — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC13401590/)  
+S040 — Fast-forward to boredom: How switching behavior on digital media makes people more bored — [מקור](https://pubmed.ncbi.nlm.nih.gov/39158465)  
+S041 — Brief, daily meditation enhances attention, memory, mood, and emotional regulation in non-experienced meditators — [מקור](https://www.sciencedirect.com/science/article/pii/S016643281830322X)  
+S042 — Brief structured respiration practices enhance mood and reduce physiological arousal — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947)  
+S043 — Meditation experience is associated with differences in default mode network activity and connectivity — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC3250176)  
+S044 — Effortless awareness: using real time neurofeedback to investigate correlates of posterior cingulate cortex activity in meditators' self-report — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC3734786)  
+S045 — Relaxation response induces temporal transcriptome changes in energy metabolism, insulin secretion and inflammatory pathways — [מקור](https://pubmed.ncbi.nlm.nih.gov/23650531)  
+S046 — Internet-based instructor-led mindfulness for work-related rumination, fatigue, and sleep: Assessing facets of mindfulness as mechanisms of change. A randomized waitlist control trial — [מקור](https://pubmed.ncbi.nlm.nih.gov/27054503)  
+S047 — Effects of mindful-attention and compassion meditation training on amygdala response to emotional stimuli in an ordinary, non-meditative state — [מקור](https://europepmc.org/article/MED/23125828)  
+S048 — Effects of mental stress on insulin-mediated glucose metabolism and energy expenditure in lean and obese women — [מקור](https://pubmed.ncbi.nlm.nih.gov/11001761)  
+S049 — Influence of Mental Stress on Cardiovascular Function as Evaluated by Changes in Energy Expenditure — [מקור](https://nature.com/articles/hr2007143.pdf)  
+S050 — Deep rest: An integrative model of how contemplative practices combat stress and enhance the body's restorative capacity — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC11003855/)  
+S051 — Mindfulness Practice versus Physical Exercise in Enhancing Vitality — [מקור](https://www.mdpi.com/1660-4601/20/3/2537)  
+S052 — Effectiveness of meditation for fatigue management: Insight from a comprehensive systematic review and meta-analysis — [מקור](https://pubmed.ncbi.nlm.nih.gov/39244428/)  
+S053 — Randomized controlled trial investigating potential effects of relaxation on mitochondrial function in immune cells: A pilot experiment — [מקור](https://pubmed.ncbi.nlm.nih.gov/37544424/)  
+S054 — A neuro-metabolic account of why daylong cognitive work alters the control of economic decisions — [מקור](https://pubmed.ncbi.nlm.nih.gov/35961314/)  
+S055 — Effect of intensive weekend mindfulness-based intervention on BDNF, mitochondria function, and anxiety. A randomized, crossover clinical trial — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC9216335/)  
+S056 — Life stress and background anxiety are not associated with resting metabolic rate in healthy adults — [מקור](https://pubmed.ncbi.nlm.nih.gov/32053394/)  
+S057 — Solitude as an Approach to Affective Self-Regulation — [מקור](https://doi.org/10.1177/0146167217733073)  
+S058 — Reduced Environmental Stimulation Therapy (REST) in methamphetamine use disorder: a pilot study — [מקור](https://doi.org/10.1016/j.abrep.2025.100651)  
+S059 — Ambulatory assessed implicit affect is associated with salivary cortisol — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC4322833/)  
+S060 — Prolonged cardiac effects of momentary assessed stressful events and worry episodes — [מקור](https://pubmed.ncbi.nlm.nih.gov/20410249/)  
+S061 — Effects of momentary assessed stressful events and worry episodes on somatic health complaints — [מקור](https://www.researchgate.net/publication/47636852_Effects_of_momentary_assessed_stressful_events_and_worry_episodes_on_somatic_health_complaints)  
+S062 — The secret ingredient in mindfulness interventions? A case for practice quality over quantity — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6333205/)  
+S063 — Longitudinal increases in mindfulness practice quality are associated with changes in psychological outcomes and not vice versa - a brief report — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC11323133/)  
+S064 — A Longitudinal Investigation of the Relative Temporal Association of Tranquility, Concentration, and the Five Facet Mindfulness Questionnaires (FFMQ) with Nonattachment and Mental Health — [מקור](https://link.springer.com/article/10.1007/s11482-025-10443-z)  
+S065 — Meditation training modulates brain electric microstates and felt states of awareness — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC8193519/)  
+S066 — Improvements in Stress, Affect, and Irritability Following Brief Use of a Mindfulness-based Smartphone App: A Randomized Controlled Trial — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6153897/)  
+S067 — The efficacy of a brief app-based mindfulness intervention on psychosocial outcomes in healthy adults: A pilot randomised controlled trial — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6312207/)  
+S068 — Effects of heart rate variability biofeedback training in athletes exposed to stress of university examinations — [מקור](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0201388)  
+S069 — Eight weeks of device-guided slow breathing decreases sympathetic nervous reactivity to stress in posttraumatic stress disorder — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC7642907/)  
+S070 — Psychological and Physiological Effects of Imagery Rescripting for Aversive Autobiographical Memories — [מקור](https://link.springer.com/article/10.1007/s10608-021-10233-5)  
+S071 — Implicit but not explicit extinction to threat-conditioned stimulus prevents spontaneous recovery of threat-potentiated startle responses in humans — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6346649/)  
+S072 — Is a meditation retreat the better vacation? effect of retreats and vacations on fatigue, emotional well-being, and acting with awareness — [מקור](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0246038)  
+S073 — Randomized controlled pilot study of mindfulness-based stress reduction for persistently fatigued cancer survivors — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC4331267/)  
+S074 — Vacationers Happier, but Most not Happier After a Holiday — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC2837207/)  
+S075 — Restricted environmental stimulation therapy of smoking: a parametric study — [מקור](https://pubmed.ncbi.nlm.nih.gov/3310529/)  
+S076 — Ultra-Brief Mindfulness Training Reduces Alcohol Consumption in At-Risk Drinkers: A Randomized Double-Blind Active-Controlled Experiment — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC5737497/)  
+S077 — The Implicit Positive and Negative Affect Test: Validity and Relationship with Cardiovascular Stress-Responses — [מקור](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2016.00425/full)  
+S078 — Decoding Depth of Meditation: Electroencephalography Insights From Expert Vipassana Practitioners — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC11629179/)  
+S079 — The biological dimensions of transcendent states: A randomized controlled trial — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC9498345/)  
+S080 — Large effects of brief meditation intervention on EEG spectra in meditation novices — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC7649620/)  
+S081 — Emotion self-regulation, psychophysiological coherence, and test anxiety: results from an experiment using electrophysiological measures — [מקור](https://pubmed.ncbi.nlm.nih.gov/20559707/)  
+S082 — Reorganization of the brain and heart rhythm during autogenic meditation — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC3888936/)  
+S083 — HeartMath Coherence Model Throws New Light on Arka Dhyana Intuitive Meditation — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC8469888/)  
+S084 — Cardiac coherence, self-regulation, autonomic stability, and psychosocial well-being — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC4179616/)  
+S085 — The effect of heart rate variability biofeedback training on stress and anxiety: a meta-analysis — [מקור](https://pubmed.ncbi.nlm.nih.gov/28478782/)  
+S086 — Establishing a New Baseline: Autonomic Resetting — HeartMath Institute — [מקור](https://www.heartmath.org/research/science-of-the-heart/establishing-a-new-baseline/)  
+S087 — QUANTUM Study: Physiological Effects of Meditation — Labfront case study — [מקור](https://www.labfront.com/case-study/physiological-effects-of-meditation)  
+S088 — Quest to Analyze One Thousand Humans Meditating (QUANTUM) — NCT06583395 — [מקור](https://clinicaltrials.gov/study/NCT06583395)  
+S089 — Digital Addiction — [מקור](https://www.aeaweb.org/articles?id=10.1257%2Faer.20210867)  
+S090 — A computational reward learning account of social media engagement — [מקור](https://nature.com/articles/s41467-020-19607-x)  
+S091 — Dopamine modulates the reward experiences elicited by music — [מקור](https://doi.org/10.1073/pnas.1811878116)  
+S092 — Randomized trial of mindfulness- and reappraisal-based regulation of craving training among daily cigarette smokers — [מקור](https://doi.org/10.1037/adb0000940)  
+S093 — Mindfulness meditation training alters stress-related amygdala resting state functional connectivity: a randomized controlled trial — [מקור](https://doi.org/10.1093/scan/nsv066)  
+S094 — Disrupting social media habits: a one-week detox produces enduring reductions in use and automaticity — [מקור](https://osf.io/ayfvp_v2)  
+S095 — Restricting social networking site use for one week produces varied effects on mood but does not increase explicit or implicit desires to use SNSs: Findings from an ecological momentary assessment study — [מקור](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0293467)  
+S096 — Acceptance lowers stress reactivity: Dismantling mindfulness training in a randomized controlled trial — [מקור](https://www.sciencedirect.com/science/article/pii/S0306453017304109)  
+S097 — Psychological mechanisms driving stress resilience in mindfulness training: A randomized controlled trial — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6681655/)  
+S098 — Neurofeedback Training Facilitates Awareness and Enhances Emotional Well-being Associated with Real-World Meditation Practice: A 7-T MRI Study — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC12660472/)  
+S099 — Posterior cingulate cortex downregulation training using fMRI neurofeedback in adolescents with early life adversity exposure: a randomized, single-blind trial — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC12255819/)  
+S100 — Does practice quality mediate the relationship between practice time and outcome in mindfulness-based stress reduction? — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6937382/)  
+S101 — Heartfulness meditation alters neuroendocrine profiles: A randomized controlled trial on hormones of stress and well-being — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC12643779/)  
+S102 — Fear reduction without fear through reinforcement of neural activity that bypasses conscious exposure — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC5628620/)  
+S103 — Towards an unconscious neural reinforcement intervention for common fears — [מקור](https://europepmc.org/article/MED/29511106)  
+S104 — Eye-Movement Intervention Enhances Extinction via Amygdala Deactivation — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6596227/)  
+S105 — A cognitively demanding working-memory intervention enhances extinction Research article — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC7184585/)  
+S106 — Investigating the effects of imagery rescripting on emotional memory: A series of analogue studies — [מקור](https://pure.uva.nl/ws/files/52266977/2043808719850733.pdf)  
+S107 — No persistent attenuation of fear memories in humans: A registered replication of the reactivation-extinction effect — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC7115861/)  
+S108 — The Effect of Slow-Paced Breathing on Cardiovascular and Emotion Functions: A Meta-Analysis and Systematic Review — [מקור](https://link.springer.com/article/10.1007/s12671-023-02294-2)  
+S109 — Intentional Slow Breathing Versus Spontaneous Breathing During Mindfulness Meditation Differentially Affects Electroencephalographic Oscillations and Skin Conductance — [מקור](https://link.springer.com/article/10.1007/s12671-026-02883-x)  
+S110 — Decreased CO2 saturation during circular breathwork supports emergence of altered states of consciousness — [מקור](https://www.nature.com/articles/s44271-025-00247-0)  
+S111 — Global coordination of brain activity by the breathing cycle — [מקור](https://www.nature.com/articles/s41583-025-00920-7)  
+S112 — Mechanisms of stress in the brain — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC4933289)  
+S113 — NCCIH: Meditation and Mindfulness - Effectiveness and Safety — [מקור](https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety)  
+S114 — A randomized, controlled trial of meditation for work stress, anxiety and depressed mood in full-time workers — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC3118731)  
+S115 — Quality of life and functional health status of long-term meditators — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC3352577)  
+S116 — Gray Matter and Functional Connectivity in Anterior Cingulate Cortex are Associated with the State of Mental Silence During Sahaja Yoga Meditation — [מקור](https://pure.mpg.de/rest/items/item_2526144_10/component/file_2637463/content)  
+S117 — Short-term Sahaja Yoga meditation training modulates brain structure and spontaneous activity in the executive control network — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC6346416)  
+S118 — Content-Free Awareness: EEG-fcMRI Correlates of Consciousness as Such in an Expert Meditator — [מקור](https://pmc.ncbi.nlm.nih.gov/articles/PMC7040185)  
+S119 — Sahaja yoga in the management of moderate to severe asthma: a randomised controlled trial — [מקור](https://pubmed.ncbi.nlm.nih.gov/11828038)  
+S120 — Behavioral, experiential, and physiological signatures of mind blanking — [מקור](https://doi.org/10.1073/pnas.2510262122)  
+S121 — A review of the literature in applied and specialised kinesiology — [מקור](https://pubmed.ncbi.nlm.nih.gov/18334813)  
+S122 — הדממה הפנימית – החיוניות הנולדת מכיבוי התודעה האנושית — [מקור](https://thedigitalreality.net/post.html?id=4622)  
+S123 — טבלה מורחבת — השקט הפנימי — [מקור](https://thedigitalreality.net/post.html?id=4564)
+
+הקטלוג המלא כולל גם מקורות רלוונטיים נוספים וקישורי רקע שלא קיבלו מעמד של ביסוס ראשי.
