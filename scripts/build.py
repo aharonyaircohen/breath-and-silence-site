@@ -47,6 +47,9 @@ def public_model(text, base='/'):
     for target in ['research/evidence-map.md', 'research/sources.md']:
         text = text.replace('](' + target + ')', '](' + base + 'research/)')
     text = text.replace('](research/library.json)', '](' + base + 'assets/research.json)')
+    # Rewrite absolute production URLs to the current base (works for both production and preview)
+    text = text.replace('](/breath-and-silence-site/research/)', '](' + base + 'research/)')
+    text = text.replace('](/breath-and-silence-site/assets/research.json)', '](' + base + 'assets/research.json)')
     return re.sub(r'\[(\d+)\]', lambda m: '<a class="cite" href="' + base +
                   'research/s' + m[1].zfill(3) + '/" aria-label="מקור ' +
                   m[1] + '">[' + m[1] + ']</a>', text)
@@ -88,7 +91,14 @@ def preview_base_for_route(route: str) -> str:
 
 
 def shell(title, body, base, active='home', route='', description='דממה חיה: המודל, המחקרים והתהליך. ממצאים, פרשנות והשערות - בנפרד.', preview=False):
-    nav = ''.join(f'<a href="{base}{path}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, path, label in NAV)
+    # In preview mode, root-level pages (base='') that are not the home page
+    # need explicit 'index.html' for home links (brand and nav 'התחלה')
+    is_home_route = route in ('', 'index.html')
+    if preview and base == '' and not is_home_route:
+        home_href = 'index.html'
+    else:
+        home_href = base
+    nav = ''.join(f'<a href="{home_href if key == "home" else base}{path}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, path, label in NAV)
     if preview:
         canonical = ''
         robots_meta = '<meta name="robots" content="noindex, nofollow">'
@@ -104,7 +114,7 @@ def shell(title, body, base, active='home', route='', description='דממה חי
 <meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:title" content="{esc(title)} | דממה חיה"><meta property="og:description" content="{esc(description)}">{f'<meta property="og:url" content="{esc(og_url)}">' if og_url else ''}
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="{base}assets/site.css"><link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml"><script src="{base}assets/site.js" defer></script></head>
-<body><a class="skip" href="#main">דילוג לתוכן</a><header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="{base}">דממה חיה<span>המודל · המחקר · התהליך</span></a><nav class="nav" aria-label="ניווט ראשי">{nav}</nav><details class="mobile-nav"><summary>תפריט</summary><nav aria-label="ניווט בנייד">{nav}</nav></details></div></header>
+<body><a class="skip" href="#main">דילוג לתוכן</a><header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="{home_href}">דממה חיה<span>המודל · המחקר · התהליך</span></a><nav class="nav" aria-label="ניווט ראשי">{nav}</nav><details class="mobile-nav"><summary>תפריט</summary><nav aria-label="ניווט בנייד">{nav}</nav></details></div></header>
 <main id="main" class="wrap">{body}</main>
 <footer class="site-footer"><div class="wrap footer-inner"><p>דממה חיה - אימון לשקט נפשי</p><a href="{REPO_URL}" target="_blank" rel="noopener noreferrer">קוד האתר ותיעוד</a></div></footer></body></html>'''
 
@@ -347,7 +357,18 @@ def build_site(content_dir, output, base='/', preview=False):
                                                  get_base('process/index.html'), 'process', 'process/', preview=preview)
     pages['preparation/index.html'] = render_reader(preparation, 'לקראת המפגש', 'בחירות פשוטות שאפשר לנסות לקראת התרגול.',
                                                      get_base('preparation/index.html'), '', 'preparation/', preview=preview)
-    pages['404.html'] = shell('העמוד לא נמצא', page_head('העמוד לא נמצא', 'אפשר לחזור למסמך המודל או לחפש במאגר המחקרים.', get_base('404.html')) + f'<div class="actions"><a class="button" href="{get_base("404.html")}">חזרה להתחלה</a><a class="button secondary" href="{get_base("404.html")}research/">חיפוש במחקרים</a></div>', get_base('404.html'), preview=preview)
+    # In preview mode, root-level pages have empty base; use explicit 'index.html' for home link
+    base_404 = get_base('404.html')
+    home_href = base_404 if base_404 else ('index.html' if preview else '/')
+    # For breadcrumb in preview, root-level pages need explicit 'index.html'
+    breadcrumb_base = home_href if preview and base_404 == '' else base_404
+    # Production 404 must stay byte-identical to committed file:
+    # - canonical/og:url at site root (route='')
+    # - home nav aria-current="page" (active='home')
+    # Preview 404 uses active='404' and route='404.html' for correct preview URLs
+    active_404 = '404' if preview else 'home'
+    route_404 = '404.html' if preview else ''
+    pages['404.html'] = shell('העמוד לא נמצא', page_head('העמוד לא נמצא', 'אפשר לחזור למסמך המודל או לחפש במאגר המחקרים.', breadcrumb_base) + f'<div class="actions"><a class="button" href="{home_href}">חזרה להתחלה</a><a class="button secondary" href="{base_404}research/">חיפוש במחקרים</a></div>', base_404, active=active_404, route=route_404, preview=preview)
     for r in records:
         route = f'research/s{r["id"]:03d}/index.html'
         pages[route] = render_source(r, get_base(route), preview)

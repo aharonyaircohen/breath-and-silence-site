@@ -160,6 +160,74 @@ class PreviewModeTests(unittest.TestCase):
             # No sitemap.xml in preview
             self.assertFalse((output / 'sitemap.xml').exists(), 'sitemap.xml should not exist in preview')
 
+    def test_preview_rewrites_absolute_production_urls_in_model(self):
+        """Verify that preview mode rewrites /breath-and-silence-site/ URLs to relative paths."""
+        mod = builder()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            content = root / 'content'
+            content.mkdir()
+            output = root / 'preview-site'
+            # Create model.md with absolute production URLs like the real content
+            model_text = ('# דממה חיה\n\nהמוח מתמכר לרעש [7].\n\n'
+                          '[מפת הראיות](/breath-and-silence-site/research/)\n'
+                          '[ספריית המקורות](/breath-and-silence-site/research/)\n'
+                          '[נתוני הספרייה](/breath-and-silence-site/assets/research.json)\n\n'
+                          '<a id="process"></a>\n## התהליך\nבחירה חופשית.\n\n'
+                          '<a id="conclusion"></a>\n# ד. מסקנה\nמודל עבודה.')
+            (content / 'model.md').write_text(model_text, encoding='utf-8')
+            (content / 'homepage.md').write_text('# דממה חיה\n## אימון לשקט נפשי\n\nדף ההסבר.', encoding='utf-8')
+            (content / 'preparation.md').write_text('מרווח לפני התרגול.', encoding='utf-8')
+            results = {'immediate': [['דירוג', '6.7', '3.3']], 'challenge': [['רוגע', '6', '8.8']]}
+            (content / 'results.json').write_text(json.dumps(results, ensure_ascii=False), encoding='utf-8')
+            record = {'id': 7, 'title': 'Study', 'url': 'https://example.org/study',
+                      'principles': ['P1'], 'identifiers': {}, 'year': '2024', 'journal': '',
+                      'summary_he': 'סיכום מדידה', 'relevance_he': 'רלוונטיות למודל',
+                      'limitation_he': 'מגבלה חשובה', 'kind': 'trial', 'evidence_status': 'mixed'}
+            (content / 'research.json').write_text(json.dumps([record], ensure_ascii=False), encoding='utf-8')
+
+            mod.build_site(content, output, '/breath-and-silence-site/', preview=True)
+
+            # model/index.html should have relative links (base = '../')
+            model_html = (output / 'model/index.html').read_text(encoding='utf-8')
+            self.assertIn('href="../research/"', model_html)
+            self.assertIn('href="../assets/research.json"', model_html)
+            self.assertNotIn('/breath-and-silence-site/', model_html)
+
+    def test_preview_404_home_link_uses_index_html(self):
+        """Verify that 404 page home button uses 'index.html' in preview mode, not empty href."""
+        mod = builder()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            content = root / 'content'
+            content.mkdir()
+            output = root / 'preview-site'
+            self._make_fixture(content)
+            mod.build_site(content, output, '/breath-and-silence-site/', preview=True)
+
+            notfound_html = (output / '404.html').read_text(encoding='utf-8')
+            # Home button should link to index.html explicitly, not empty href
+            self.assertIn('href="index.html">חזרה להתחלה</a>', notfound_html)
+            self.assertNotIn('href="">חזרה להתחלה</a>', notfound_html)
+            # Research link should still work (base is empty for 404.html)
+            self.assertIn('href="research/">חיפוש במחקרים</a>', notfound_html)
+
+    def test_production_404_home_link_uses_absolute_base(self):
+        """Verify that production 404 page keeps absolute site base for home link."""
+        mod = builder()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            content = root / 'content'
+            content.mkdir()
+            output = root / 'docs'
+            self._make_fixture(content)
+            mod.build_site(content, output, '/breath-and-silence-site/', preview=False)
+
+            notfound_html = (output / '404.html').read_text(encoding='utf-8')
+            # Production should use absolute base
+            self.assertIn('href="/breath-and-silence-site/">חזרה להתחלה</a>', notfound_html)
+            self.assertIn('href="/breath-and-silence-site/research/">חיפוש במחקרים</a>', notfound_html)
+
     def test_production_build_does_not_change_docs(self):
         """Verify that a default production build produces byte-identical output to committed docs/."""
         mod = builder()
