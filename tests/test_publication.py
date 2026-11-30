@@ -30,6 +30,10 @@ TEXT2 = ('המחקרים שאספנו לא בדקו את «דממה חיה» ע�
          'מה יקרה בשיטה ולא מבטיחים שינוי קבוע. למחקרים המלאים: קישור ל-/research/.')
 FIELD_INSIGHT = TEXT1[3]
 
+# Approved 2026-11-30 home-page components wording, kept verbatim.
+APPROVED_COMPONENTS_PARAGRAPH = 'אחרי עבודת הנשימה הפעילה בא שלב קצר של חיבור בדמיון לילד הפנימי, ואז שהייה בדממה. שלושת החלקים האלה עובדים ברצף אחד, לא כתרגילים נפרדים.'
+REMOVED_COMPONENTS_PREFIX = 'לב האימון הוא להכיר שקט עמוק'
+
 # Locked page-level results disclaimer. Counts come from scripts/build.py
 # RESULT_GROUPS and the existing on-page captions/notes, never from invented n values.
 EXPECTED_RESULTS_DISCLAIMER = (
@@ -276,6 +280,21 @@ class ApprovedPublicationTests(unittest.TestCase):
         self.assertIn('research/', self.pages[path].links)
         for source_id in ('S108', 'S010', 'S051', 'S074', 'S072'):
             self.assertIn(source_id, home)
+
+    def test_components_paragraph_matches_approved_wording(self):
+        home = (self.output / 'index.html').read_text()
+        article = home.split('<article class="article">', 1)[1].split('</article>', 1)[0]
+        heading = 'איך המרכיבים מתחברים לדממה חיה</h2>'
+        paragraph = f'<p>{APPROVED_COMPONENTS_PARAGRAPH}</p>'
+        self.assertIn(heading, article)
+        self.assertEqual(article.count(paragraph), 1)
+        self.assertLess(article.index(heading), article.index(paragraph))
+        self.assertLess(article.index(paragraph), article.index('איך רעש נעשה הרגל</h2>'))
+        parsed = ParagraphText()
+        parsed.feed(home)
+        self.assertEqual(parsed.paragraphs.count(APPROVED_COMPONENTS_PARAGRAPH), 1)
+        self.assertNotIn(REMOVED_COMPONENTS_PREFIX, home)
+        self.assertFalse(any(REMOVED_COMPONENTS_PREFIX in p for p in parsed.paragraphs))
 
     def test_model_opener_and_single_generated_source_list(self):
         model = (self.output / 'model/index.html').read_text()
