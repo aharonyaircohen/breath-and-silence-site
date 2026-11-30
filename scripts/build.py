@@ -112,6 +112,16 @@ RESULT_GROUPS = {
 }
 RESULT_SCORE = re.compile(r'(?:10|[0-9](?:\.[0-9])?)')
 
+# Disclaimer for results page - audit fix A
+RESULTS_DISCLAIMER = (
+    'הבהרה: הממוצעים מבוססים על דיווח עצמי. '
+    'מיד אחרי תרגול מוצגות 7 השוואות; '
+    'אחרי שבוע האתגר הממוצעים מבוססים על 5 משתתפים, '
+    'ובהרגשה גופנית כללית נכללו 4 משתתפים שענו בשני השאלונים. '
+    'ללא קבוצת ביקורת וללא מעקב. '
+    'אין לראות בהם ממצא מבוקר או ראיה לשינוי מובטח.'
+)
+
 
 def render_results(results, base):
     if not isinstance(results, dict) or results.keys() != RESULT_GROUPS.keys():
@@ -146,14 +156,47 @@ def render_results(results, base):
                       f'<h2 id="result-{key}">{esc(title)}</h2><p class="result-count">{esc(count)}</p>'
                       f'<ul class="result-legend" aria-hidden="true">{legend}</ul>'
                       f'<ul class="result-measures">{"".join(measures)}</ul>{foot}</section>')
-    body = '<article class="results-page"><h1>תוצאות</h1>' + ''.join(groups) + '</article>'
+    disclaimer_html = f'<p class="results-disclaimer">{esc(RESULTS_DISCLAIMER)}</p>'
+    body = '<article class="results-page"><h1>תוצאות</h1>' + ''.join(groups) + disclaimer_html + '</article>'
     return shell('תוצאות', body, base, 'results', 'results/')
 
 
 def tags(record):
-    status = STATUSES.get(record['evidence_status'], '')
+    is_background = record['evidence_status'] == 'background' or record['kind'] == 'background'
+    status = STATUSES['background'] if is_background else STATUSES.get(record['evidence_status'], '')
     kind = KINDS.get(record['kind'], '')
-    return f'<span class="source-id" dir="ltr">S{record["id"]:03d}</span>' + (f'<span class="tag">{esc(kind)}</span>' if kind else '') + (f'<span class="tag neutral">{esc(status)}</span>' if status else '') + (f'<span class="muted">{esc(record["year"])}</span>' if record['year'] else '')
+    tags_html = f'<span class="source-id" dir="ltr">S{record["id"]:03d}</span>'
+    if kind:
+        tags_html += f'<span class="tag">{esc(kind)}</span>'
+    if status:
+        status_class = 'tag background' if is_background else 'tag neutral'
+        tags_html += f'<span class="{status_class}">{esc(status)}</span>'
+    if record['year']:
+        tags_html += f'<span class="muted">{esc(record["year"])}</span>'
+    return tags_html
+
+
+def generate_model_sources(model_text, records, base):
+    """Generate a compact source list from citation IDs found in model text."""
+    # Find all citation patterns like [10], [51], [122] etc.
+    cite_ids = set()
+    for match in re.finditer(r'\[(\d+)\]', model_text):
+        cite_ids.add(int(match.group(1)))
+    
+    # Build a lookup dict
+    records_by_id = {r['id']: r for r in records}
+    
+    # Generate list for cited IDs that exist in records
+    source_lines = []
+    for cid in sorted(cite_ids):
+        if cid in records_by_id:
+            r = records_by_id[cid]
+            sid = f'S{r["id"]:03d}'
+            source_lines.append(f'{sid} — {esc(r["title"])} — <a href="{base}research/s{r["id"]:03d}/">{esc(r["title"])}</a>')
+    
+    if source_lines:
+        return '<div class="model-sources"><p>רשימת המקורות שלהלן כוללת את הפריטים המצוטטים בגוף המסמך:</p><ul>' + ''.join(f'<li>{line}</li>' for line in source_lines) + '</ul></div>'
+    return ''
 
 
 def render_catalog(records, base):
@@ -175,7 +218,9 @@ def render_source(r, base):
     for kind, values in r['identifiers'].items():
         if values:
             ids.append(f'<dt>{esc(kind.upper())}</dt><dd dir="ltr">{esc(" ; ".join(values))}</dd>')
-    content = f'''<div class="source-detail"><header class="page-head"><div class="breadcrumbs"><a href="{base}">התחלה</a> / <a href="{base}research/">המחקרים</a> / <span dir="ltr">{sid}</span></div><div class="source-meta">{tags(r)}</div><h1><bdi>{esc(r['title'])}</bdi></h1><p><a href="{esc(r['url'])}" target="_blank" rel="noopener noreferrer">פתיחת המקור המקורי ↗</a></p></header><section><h2>מה מתועד במקור?</h2><p>{esc(r['summary_he'])}</p></section><section><h2>הקשר למודל</h2><p>{esc(r['relevance_he'])}</p><div class="principle-links">{links}</div></section><section><h2>המגבלה שחשוב לשמור</h2><p>{esc(r['limitation_he'])}</p></section><section><h2>זיהוי ביבליוגרפי</h2><dl><dt>מספר מקור</dt><dd dir="ltr">{sid}</dd><dt>שנה</dt><dd>{esc(r['year'] or 'לא צוינה ברשומה')}</dd><dt>פרסום</dt><dd><bdi>{esc(r['journal'] or 'ראו בקישור למקור')}</bdi></dd>{''.join(ids)}</dl></section><div class="note"><p>הסיכום מציג מה שנמדד ואת הרלוונטיות האפשרית. הוא אינו אישור לכל טענות המחברים, הוכחה לכל המודל או הנחיה לאמץ פרוטוקול מחקרי.</p></div><a href="{base}research/">← חזרה לכל המקורות</a></div>'''
+    # Audit fix E: add background notice in heading for background items
+    bg_notice = '<span class="background-notice"> — רקע בלבד</span>' if (r['evidence_status'] == 'background' or r['kind'] == 'background') else ''
+    content = f'''<div class="source-detail"><header class="page-head"><div class="breadcrumbs"><a href="{base}">התחלה</a> / <a href="{base}research/">המחקרים</a> / <span dir="ltr">{sid}</span></div><div class="source-meta">{tags(r)}</div><h1><bdi>{esc(r['title'])}</bdi>{bg_notice}</h1><p><a href="{esc(r['url'])}" target="_blank" rel="noopener noreferrer">פתיחת המקור המקורי ↗</a></p></header><section><h2>מה מתועד במקור?</h2><p>{esc(r['summary_he'])}</p></section><section><h2>הקשר למודל</h2><p>{esc(r['relevance_he'])}</p><div class="principle-links">{links}</div></section><section><h2>המגבלה שחשוב לשמור</h2><p>{esc(r['limitation_he'])}</p></section><section><h2>זיהוי ביבליוגרפי</h2><dl><dt>מספר מקור</dt><dd dir="ltr">{sid}</dd><dt>שנה</dt><dd>{esc(r['year'] or 'לא צוינה ברשומה')}</dd><dt>פרסום</dt><dd><bdi>{esc(r['journal'] or 'ראו בקישור למקור')}</bdi></dd>{''.join(ids)}</dl></section><div class="note"><p>הסיכום מציג מה שנמדד ואת הרלוונטיות האפשרית. הוא אינו אישור לכל טענות המחברים, הוכחה לכל המודל או הנחיה לאמץ פרוטוקול מחקרי.</p></div><a href="{base}research/">← חזרה לכל המקורות</a></div>'''
     return shell(sid + ' - ' + r['title'], content, base, 'research', f'research/s{r["id"]:03d}/')
 
 
@@ -216,9 +261,16 @@ def build_site(content_dir, output, base='/'):
     for name in ['site.css', 'site.js', 'favicon.svg']:
         shutil.copyfile(ROOT / 'assets' / name, assets / name)
     (assets / 'research.json').write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding='utf-8')
+    model_rendered = render_reader(model, 'מסמך היסוד המלא', 'שבעת עקרונות המודל והמחקרים הקשורים אליהם.', base, 'model', 'model/')
+    # Audit fix B: append generated source list to model page (public_model strips after ## Sources)
+    model_sources_html = generate_model_sources(model, records, base)
+    if model_sources_html:
+        # Insert before </main> in the shell
+        model_rendered = model_rendered.replace('</main>', model_sources_html + '</main>')
+    
     pages = {
         'index.html': render_home(homepage, base),
-        'model/index.html': render_reader(model, 'מסמך היסוד המלא', 'שבעת עקרונות המודל והמחקרים הקשורים אליהם.', base, 'model', 'model/'),
+        'model/index.html': model_rendered,
         'research/index.html': render_catalog(records, base),
         'results/index.html': results,
         'about/index.html': render_about(base),

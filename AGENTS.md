@@ -9,3 +9,4 @@ Read README.md before edits. This repository is PUBLIC and serves a static site 
 - Test before commit: python3 -m unittest discover -s tests -v. Verify source links, route base, search, RTL, mobile and browser console. Read back exact remote content and live site after publication.
 - Keep original content at stable paths and use Git history. No extra numbered review copies or public build logs containing system data.
 - Changes to public claims require explicit review; no medical assurances, recovered-memory claims or enforced emotional discharge.
+- Describing active, powerful, graded, continuous breathwork is allowed. Teaching a breathing technique or protocol (counts, how-to steps, breathing recipe) is forbidden. Promising results is forbidden.

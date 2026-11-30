@@ -11,6 +11,62 @@ from test_build import builder
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '/breath-and-silence-site/'
 
+# Approved 11:14 method wording (method-wording-approved-2026-11-30.md). Kept
+# verbatim so a later edit to the public snapshot cannot silently drift.
+TEXT1 = (
+    '«דממה חיה» היא שיטה של עבודת נשימה פעילה, מעמיקה, מדורגת ורציפה, שבניתי בשביל כניסה לשקט. «אתגר מסע בנשימה» הוא התהליך הראשון שלה: שבעה ערבים רצופים של מפגשים חיים.',
+    'זו לא הרפיה. נושמים באופן פעיל ועוצמתי, בתהליך מדורג שנבנה ערב אחרי ערב, ובכל פעם נכנסים עמוק יותר. משם נכנסים לדממה, ובסוף חוזרים בהדרגה לשגרה.',
+    'עבודה עוצמתית דורשת אחריות: כל משתתף עובד לפי הגבולות שלו, ואפשר להאט, לדלג על חלק או לעצור בכל רגע.',
+    'למה שבעה ערבים ברצף? אחרי הרבה תהליכים, טיפולים, קורסים ומחקר, ראיתי שוב ושוב שרגיעה שאחרי מפגש חד־פעמי נוטה להתפוגג מהר. לכן כאן לא עושים תהליך אחד. חוזרים כל ערב, שבוע שלם, כדי שהשקט ייעשה מוכר יותר.',
+)
+TEXT2 = ('המחקרים שאספנו לא בדקו את «דממה חיה» עצמה, אבל הם נוגעים ברכיבים שלה. '
+         'במחקרים על נשימה איטית נמצאה הפחתה מתונה ברגשות שליליים בטווח הקצר. '
+         'בתוכניות מדיטציה ומיינדפולנס של תרגול יומי במשך חמישה ימים עד שבוע נמדד שיפור בקשב, '
+         'בחלק ממדדי מצב הרוח ובחיוניות. לגבי דעיכה, האנלוגיה הקרובה היא חופשה. '
+         'אצל מי שתיארו את החופשה שלהם כרגועה מאוד, היתרון באושר דעך לרמה שלפני החופשה '
+         'בתוך כשמונה שבועות. אצל מתרגלים מנוסים, חופשה או ריטריט שכללו מדיטציה נקשרו '
+         'לפחות עייפות ולרווחה טובה יותר כעבור עשרה שבועות, יותר מחופשה בלי מדיטציה. '
+         'במחקרים שאספנו אין השוואה בין מפגש אחד לשבוע רצוף, ולכן הממצאים האלה לא מוכיחים '
+         'מה יקרה בשיטה ולא מבטיחים שינוי קבוע. למחקרים המלאים: קישור ל-/research/.')
+FIELD_INSIGHT = TEXT1[3]
+
+# Approved 2026-11-30 home-page components wording, kept verbatim.
+APPROVED_COMPONENTS_PARAGRAPH = 'אחרי עבודת הנשימה הפעילה בא שלב קצר של חיבור בדמיון לילד הפנימי, ואז שהייה בדממה. שלושת החלקים האלה עובדים ברצף אחד, לא כתרגילים נפרדים.'
+REMOVED_COMPONENTS_PREFIX = 'לב האימון הוא להכיר שקט עמוק'
+
+# Locked page-level results disclaimer. Counts come from scripts/build.py
+# RESULT_GROUPS and the existing on-page captions/notes, never from invented n values.
+EXPECTED_RESULTS_DISCLAIMER = (
+    'הבהרה: הממוצעים מבוססים על דיווח עצמי. '
+    'מיד אחרי תרגול מוצגות 7 השוואות; '
+    'אחרי שבוע האתגר הממוצעים מבוססים על 5 משתתפים, '
+    'ובהרגשה גופנית כללית נכללו 4 משתתפים שענו בשני השאלונים. '
+    'ללא קבוצת ביקורת וללא מעקב. '
+    'אין לראות בהם ממצא מבוקר או ראיה לשינוי מובטח.'
+)
+
+
+class ParagraphText(HTMLParser):
+    """Collect text of each rendered paragraph, including text inside links."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.paragraphs = []
+        self.current = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'p':
+            self.current = []
+
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'p' and self.current is not None:
+            self.paragraphs.append(''.join(self.current))
+            self.current = None
+
 
 class Page(HTMLParser):
     def __init__(self):
@@ -31,6 +87,51 @@ class Page(HTMLParser):
         if tag == 'script' and data.get('src') != BASE + 'assets/site.js':
             self.unsafe_scripts.append(data)
         self.inline_handlers.extend(k for k in data if k.lower().startswith('on'))
+
+
+class SourceMetaSpans(HTMLParser):
+    """Collect spans grouped by each rendered .source-meta block."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.metas = []
+        self.meta_depth = 0
+        self.span = None
+
+    def handle_starttag(self, tag, attrs):
+        classes = dict(attrs).get('class', '').split()
+        if tag == 'div' and 'source-meta' in classes:
+            self.metas.append([])
+            self.meta_depth = 1
+            return
+        if not self.meta_depth:
+            return
+        if tag == 'div':
+            self.meta_depth += 1
+        elif tag == 'span' and self.span is None:
+            self.span = (classes, '')
+
+    def handle_data(self, data):
+        if self.span is not None:
+            classes, text = self.span
+            self.span = (classes, text + data)
+
+    def handle_endtag(self, tag):
+        if not self.meta_depth:
+            return
+        if tag == 'span' and self.span is not None:
+            self.metas[-1].append(self.span)
+            self.span = None
+        elif tag == 'div':
+            self.meta_depth -= 1
+            if self.meta_depth == 0:
+                self.span = None
+
+
+def source_meta_spans(html):
+    parser = SourceMetaSpans()
+    parser.feed(html)
+    return parser.metas
 
 
 class ApprovedPublicationTests(unittest.TestCase):
@@ -144,6 +245,129 @@ class ApprovedPublicationTests(unittest.TestCase):
             self.assertIn('dir="rtl"', text)
             self.assertEqual(page.unsafe_scripts, [], str(file))
             self.assertEqual(page.inline_handlers, [], str(file))
+
+    def test_results_disclaimer_text_is_locked(self):
+        html = (self.output / 'results/index.html').read_text()
+        self.assertIn(
+            f'<p class="results-disclaimer">{EXPECTED_RESULTS_DISCLAIMER}</p>',
+            html,
+        )
+        self.assertEqual(html.count('class="results-disclaimer"'), 1)
+        for phrase in (
+            'מיד אחרי תרגול מוצגות 7 השוואות;',
+            'אחרי שבוע האתגר הממוצעים מבוססים על 5 משתתפים,',
+            'ובהרגשה גופנית כללית נכללו 4 משתתפים שענו בשני השאלונים.',
+        ):
+            self.assertIn(phrase, EXPECTED_RESULTS_DISCLAIMER)
+        for hedge in (
+            'דיווח עצמי', 'ללא קבוצת ביקורת', 'וללא מעקב',
+            'אין לראות בהם ממצא מבוקר', 'ראיה לשינוי מובטח',
+        ):
+            self.assertIn(hedge, EXPECTED_RESULTS_DISCLAIMER)
+        self.assertNotIn('7 משתתפים', html)
+
+    def test_approved_1124_wording_and_research_link(self):
+        path = self.output / 'index.html'
+        home = path.read_text()
+        parsed = ParagraphText()
+        parsed.feed(home)
+        text1_start = parsed.paragraphs.index(TEXT1[0])
+        self.assertEqual(parsed.paragraphs[text1_start:text1_start + len(TEXT1)], list(TEXT1))
+        self.assertIn(TEXT2 + '\n(מקורות: S108, S010, S051, S074, S072)', parsed.paragraphs)
+        self.assertLess(home.index(TEXT1[3]), home.index('מה אומר המחקר</h2>'))
+        self.assertLess(home.index('מה אומר המחקר</h2>'), home.index(TEXT2[:40]))
+        self.assertIn('למחקרים המלאים: <a href="research/">קישור ל-/research/</a>.', home)
+        self.assertIn('research/', self.pages[path].links)
+        for source_id in ('S108', 'S010', 'S051', 'S074', 'S072'):
+            self.assertIn(source_id, home)
+
+    def test_components_paragraph_matches_approved_wording(self):
+        home = (self.output / 'index.html').read_text()
+        article = home.split('<article class="article">', 1)[1].split('</article>', 1)[0]
+        heading = 'איך המרכיבים מתחברים לדממה חיה</h2>'
+        paragraph = f'<p>{APPROVED_COMPONENTS_PARAGRAPH}</p>'
+        self.assertIn(heading, article)
+        self.assertEqual(article.count(paragraph), 1)
+        self.assertLess(article.index(heading), article.index(paragraph))
+        self.assertLess(article.index(paragraph), article.index('איך רעש נעשה הרגל</h2>'))
+        parsed = ParagraphText()
+        parsed.feed(home)
+        self.assertEqual(parsed.paragraphs.count(APPROVED_COMPONENTS_PARAGRAPH), 1)
+        self.assertNotIn(REMOVED_COMPONENTS_PREFIX, home)
+        self.assertFalse(any(REMOVED_COMPONENTS_PREFIX in p for p in parsed.paragraphs))
+
+    def test_model_opener_and_single_generated_source_list(self):
+        model = (self.output / 'model/index.html').read_text()
+        self.assertIn('מסמך זה הוא הבסיס של שיטת «דממה חיה».', model)
+        self.assertIn('«אתגר מסע בנשימה» הוא התהליך הראשון שנבנה עליו', model)
+        self.assertNotIn('שיטת «דממה חיה**.', model)
+        sentence = 'רשימת המקורות שלהלן כוללת את הפריטים המצוטטים בגוף המסמך:'
+        self.assertEqual(model.count(sentence), 1)
+        self.assertIn('<div class="model-sources">', model)
+        generated = model.split('<div class="model-sources">', 1)[1]
+        self.assertIn(f'href="{BASE}research/s108/"', generated)
+
+    def test_p7_evidence_cites_s108_and_field_insight_stays_separate(self):
+        model = (self.output / 'model/index.html').read_text()
+        heading = model.index('>12. P7 - שיפור, שימור ודעיכה</h2>')
+        field_start = model.index('<strong>תובנת שדה (לא ממצא מחקרי):</strong>')
+        evidence = model[heading:field_start]
+        self.assertIn(f'href="{BASE}research/s108/"', evidence)
+        self.assertIn('[108]', evidence)
+        parsed = ParagraphText()
+        parsed.feed(model)
+        field_paragraphs = [p for p in parsed.paragraphs if FIELD_INSIGHT in p]
+        self.assertEqual(field_paragraphs, ['תובנת שדה (לא ממצא מחקרי):\n' + FIELD_INSIGHT])
+        self.assertNotIn('[108]', field_paragraphs[0])
+        self.assertNotIn('חמישה ימי IBMT', field_paragraphs[0])
+
+    def test_background_items_are_labeled_and_styles_are_published(self):
+        catalog = (self.output / 'research/index.html').read_text()
+        for source_id in ('S025', 'S006'):
+            marker = f'<span class="source-id" dir="ltr">{source_id}</span>'
+            card = catalog[catalog.index(marker):]
+            self.assertIn('<span class="tag background">רקע בלבד</span>', card[:600])
+            detail = (self.output / f'research/s{int(source_id[1:]):03d}/index.html').read_text()
+            self.assertIn('<span class="background-notice"> — רקע בלבד</span>', detail)
+        css = (self.output / 'assets/site.css').read_text()
+        self.assertEqual(css, (ROOT / 'assets/site.css').read_text())
+        for selector in ('.tag.background', '.background-notice', '.results-disclaimer', '.model-sources'):
+            self.assertIn(selector, css)
+
+    def test_background_status_badge_is_single_per_source_meta(self):
+        catalog = (self.output / 'research/index.html').read_text()
+        catalog_metas = {}
+        for spans in source_meta_spans(catalog):
+            ids = [text.strip() for classes, text in spans if 'source-id' in classes]
+            self.assertEqual(len(ids), 1, spans)
+            self.assertNotIn(ids[0], catalog_metas)
+            catalog_metas[ids[0]] = spans
+        self.assertEqual(len(catalog_metas), len(self.records))
+        self.assertTrue({'S025', 'S006'} <= catalog_metas.keys())
+
+        for record in self.records:
+            sid = f'S{record["id"]:03d}'
+            detail = (self.output / f'research/s{record["id"]:03d}/index.html').read_text()
+            detail_metas = source_meta_spans(detail)
+            self.assertEqual(len(detail_metas), 1, sid)
+            is_background = (record['evidence_status'] == 'background'
+                             or record['kind'] == 'background')
+            for location, spans in (('catalog', catalog_metas[sid]), ('detail', detail_metas[0])):
+                badge_spans = [(classes, text.strip()) for classes, text in spans
+                               if classes == ['tag', 'background']]
+                phrase_spans = [(classes, text.strip()) for classes, text in spans
+                                if text.strip() == 'רקע בלבד']
+                kind_labels = [text for classes, text in spans if classes == ['tag']]
+                if is_background:
+                    self.assertEqual(len(badge_spans), 1, (sid, location, spans))
+                    self.assertEqual(badge_spans[0][1], 'רקע בלבד')
+                    self.assertEqual(phrase_spans, [(['tag', 'background'], 'רקע בלבד')],
+                                     (sid, location, spans))
+                    self.assertIn(self.mod.KINDS[record['kind']], kind_labels,
+                                  (sid, location, spans))
+                else:
+                    self.assertEqual(badge_spans, [], (sid, location, spans))
+                    self.assertEqual(phrase_spans, [], (sid, location, spans))
 
 
 if __name__ == '__main__':

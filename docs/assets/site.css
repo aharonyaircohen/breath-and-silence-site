@@ -20,3 +20,12 @@
 .result-bar svg{width:100%;height:.66rem;display:block;background:#eaf0ee;border-radius:5px}
 .result-fill{fill:var(--result-fill)}.result-bar data{font-size:.93rem;line-height:1.55;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 .result-note{margin-top:.7rem}.result-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Audit follow-up: background labels must not read as measured findings. */
+.tag.background{background:#f3e8d2;border:1px dashed var(--gold);border-radius:2px;color:#5b4415;font-weight:700}
+.background-notice{display:inline-block;margin-inline-start:.5rem;padding:2px 10px;background:#f3e8d2;border:1px dashed var(--gold);border-radius:3px;color:#5b4415;font:700 .82rem/1.6 var(--body);white-space:nowrap;vertical-align:middle}
+.results-disclaimer{max-width:800px;margin:1.4rem auto 0;padding:14px 18px;background:#f3e8d2;border-inline-start:4px solid var(--gold);color:var(--ink);font-size:.92rem;line-height:1.7}
+.model-sources{max-width:850px;margin:0 auto 64px;padding:22px 26px;background:var(--surface);border:1px solid var(--line);border-radius:5px}
+.model-sources>p{margin-top:0;font-weight:700}
+.model-sources ul{margin-bottom:0;font-size:.94rem;line-height:1.7}
+.model-sources li{margin-block:.45rem;overflow-wrap:anywhere}
+@media print{.tag.background,.background-notice,.results-disclaimer,.model-sources{background:none;border-color:#999}}
