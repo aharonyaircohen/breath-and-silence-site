@@ -114,7 +114,11 @@ RESULT_SCORE = re.compile(r'(?:10|[0-9](?:\.[0-9])?)')
 
 # Disclaimer for results page - audit fix A
 RESULTS_DISCLAIMER = (
-    'הבהרה: הממוצעים מבוססים על דיווח עצמי של 5 משתתפים, ללא קבוצת ביקורת וללא מעקב. '
+    'הבהרה: הממוצעים מבוססים על דיווח עצמי. '
+    'מיד אחרי תרגול מוצגות 7 השוואות; '
+    'אחרי שבוע האתגר הממוצעים מבוססים על 5 משתתפים, '
+    'ובהרגשה גופנית כללית נכללו 4 משתתפים שענו בשני השאלונים. '
+    'ללא קבוצת ביקורת וללא מעקב. '
     'אין לראות בהם ממצא מבוקר או ראיה לשינוי מובטח.'
 )
 
@@ -158,16 +162,15 @@ def render_results(results, base):
 
 
 def tags(record):
-    status = STATUSES.get(record['evidence_status'], '')
+    is_background = record['evidence_status'] == 'background' or record['kind'] == 'background'
+    status = STATUSES['background'] if is_background else STATUSES.get(record['evidence_status'], '')
     kind = KINDS.get(record['kind'], '')
     tags_html = f'<span class="source-id" dir="ltr">S{record["id"]:03d}</span>'
     if kind:
         tags_html += f'<span class="tag">{esc(kind)}</span>'
     if status:
-        tags_html += f'<span class="tag neutral">{esc(status)}</span>'
-    # Audit fix E: mark background items clearly
-    if record['evidence_status'] == 'background' or record['kind'] == 'background':
-        tags_html += '<span class="tag background">רקע בלבד</span>'
+        status_class = 'tag background' if is_background else 'tag neutral'
+        tags_html += f'<span class="{status_class}">{esc(status)}</span>'
     if record['year']:
         tags_html += f'<span class="muted">{esc(record["year"])}</span>'
     return tags_html

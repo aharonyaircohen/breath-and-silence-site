@@ -30,6 +30,17 @@ TEXT2 = ('המחקרים שאספנו לא בדקו את «דממה חיה» ע�
          'מה יקרה בשיטה ולא מבטיחים שינוי קבוע. למחקרים המלאים: קישור ל-/research/.')
 FIELD_INSIGHT = TEXT1[3]
 
+# Locked page-level results disclaimer. Counts come from scripts/build.py
+# RESULT_GROUPS and the existing on-page captions/notes, never from invented n values.
+EXPECTED_RESULTS_DISCLAIMER = (
+    'הבהרה: הממוצעים מבוססים על דיווח עצמי. '
+    'מיד אחרי תרגול מוצגות 7 השוואות; '
+    'אחרי שבוע האתגר הממוצעים מבוססים על 5 משתתפים, '
+    'ובהרגשה גופנית כללית נכללו 4 משתתפים שענו בשני השאלונים. '
+    'ללא קבוצת ביקורת וללא מעקב. '
+    'אין לראות בהם ממצא מבוקר או ראיה לשינוי מובטח.'
+)
+
 
 class ParagraphText(HTMLParser):
     """Collect text of each rendered paragraph, including text inside links."""
@@ -72,6 +83,51 @@ class Page(HTMLParser):
         if tag == 'script' and data.get('src') != BASE + 'assets/site.js':
             self.unsafe_scripts.append(data)
         self.inline_handlers.extend(k for k in data if k.lower().startswith('on'))
+
+
+class SourceMetaSpans(HTMLParser):
+    """Collect spans grouped by each rendered .source-meta block."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.metas = []
+        self.meta_depth = 0
+        self.span = None
+
+    def handle_starttag(self, tag, attrs):
+        classes = dict(attrs).get('class', '').split()
+        if tag == 'div' and 'source-meta' in classes:
+            self.metas.append([])
+            self.meta_depth = 1
+            return
+        if not self.meta_depth:
+            return
+        if tag == 'div':
+            self.meta_depth += 1
+        elif tag == 'span' and self.span is None:
+            self.span = (classes, '')
+
+    def handle_data(self, data):
+        if self.span is not None:
+            classes, text = self.span
+            self.span = (classes, text + data)
+
+    def handle_endtag(self, tag):
+        if not self.meta_depth:
+            return
+        if tag == 'span' and self.span is not None:
+            self.metas[-1].append(self.span)
+            self.span = None
+        elif tag == 'div':
+            self.meta_depth -= 1
+            if self.meta_depth == 0:
+                self.span = None
+
+
+def source_meta_spans(html):
+    parser = SourceMetaSpans()
+    parser.feed(html)
+    return parser.metas
 
 
 class ApprovedPublicationTests(unittest.TestCase):
@@ -189,10 +245,22 @@ class ApprovedPublicationTests(unittest.TestCase):
     def test_results_disclaimer_text_is_locked(self):
         html = (self.output / 'results/index.html').read_text()
         self.assertIn(
-            '<p class="results-disclaimer">הבהרה: הממוצעים מבוססים על דיווח עצמי של 5 משתתפים, '
-            'ללא קבוצת ביקורת וללא מעקב. אין לראות בהם ממצא מבוקר או ראיה לשינוי מובטח.</p>',
+            f'<p class="results-disclaimer">{EXPECTED_RESULTS_DISCLAIMER}</p>',
             html,
         )
+        self.assertEqual(html.count('class="results-disclaimer"'), 1)
+        for phrase in (
+            'מיד אחרי תרגול מוצגות 7 השוואות;',
+            'אחרי שבוע האתגר הממוצעים מבוססים על 5 משתתפים,',
+            'ובהרגשה גופנית כללית נכללו 4 משתתפים שענו בשני השאלונים.',
+        ):
+            self.assertIn(phrase, EXPECTED_RESULTS_DISCLAIMER)
+        for hedge in (
+            'דיווח עצמי', 'ללא קבוצת ביקורת', 'וללא מעקב',
+            'אין לראות בהם ממצא מבוקר', 'ראיה לשינוי מובטח',
+        ):
+            self.assertIn(hedge, EXPECTED_RESULTS_DISCLAIMER)
+        self.assertNotIn('7 משתתפים', html)
 
     def test_approved_1124_wording_and_research_link(self):
         path = self.output / 'index.html'
@@ -246,6 +314,41 @@ class ApprovedPublicationTests(unittest.TestCase):
         self.assertEqual(css, (ROOT / 'assets/site.css').read_text())
         for selector in ('.tag.background', '.background-notice', '.results-disclaimer', '.model-sources'):
             self.assertIn(selector, css)
+
+    def test_background_status_badge_is_single_per_source_meta(self):
+        catalog = (self.output / 'research/index.html').read_text()
+        catalog_metas = {}
+        for spans in source_meta_spans(catalog):
+            ids = [text.strip() for classes, text in spans if 'source-id' in classes]
+            self.assertEqual(len(ids), 1, spans)
+            self.assertNotIn(ids[0], catalog_metas)
+            catalog_metas[ids[0]] = spans
+        self.assertEqual(len(catalog_metas), len(self.records))
+        self.assertTrue({'S025', 'S006'} <= catalog_metas.keys())
+
+        for record in self.records:
+            sid = f'S{record["id"]:03d}'
+            detail = (self.output / f'research/s{record["id"]:03d}/index.html').read_text()
+            detail_metas = source_meta_spans(detail)
+            self.assertEqual(len(detail_metas), 1, sid)
+            is_background = (record['evidence_status'] == 'background'
+                             or record['kind'] == 'background')
+            for location, spans in (('catalog', catalog_metas[sid]), ('detail', detail_metas[0])):
+                badge_spans = [(classes, text.strip()) for classes, text in spans
+                               if classes == ['tag', 'background']]
+                phrase_spans = [(classes, text.strip()) for classes, text in spans
+                                if text.strip() == 'רקע בלבד']
+                kind_labels = [text for classes, text in spans if classes == ['tag']]
+                if is_background:
+                    self.assertEqual(len(badge_spans), 1, (sid, location, spans))
+                    self.assertEqual(badge_spans[0][1], 'רקע בלבד')
+                    self.assertEqual(phrase_spans, [(['tag', 'background'], 'רקע בלבד')],
+                                     (sid, location, spans))
+                    self.assertIn(self.mod.KINDS[record['kind']], kind_labels,
+                                  (sid, location, spans))
+                else:
+                    self.assertEqual(badge_spans, [], (sid, location, spans))
+                    self.assertEqual(phrase_spans, [], (sid, location, spans))
 
 
 if __name__ == '__main__':
