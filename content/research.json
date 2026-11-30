@@ -125,7 +125,7 @@
   },
   {
     "id": 6,
-    "title": "doi:10.1016/j.neuroimage.2007.02.041",
+    "title": "Raichle & Snyder 2007",
     "url": "https://appliedneuroscience.com/PDFs/Default_Mode_a_Brief_History.pdf",
     "principles": [
       "P3"
@@ -133,10 +133,12 @@
     "identifiers": {
       "pmid": [],
       "pmcid": [],
-      "doi": []
+      "doi": [
+        "10.1016/j.neuroimage.2007.02.041"
+      ]
     },
-    "year": "",
-    "journal": "",
+    "year": "2007",
+    "journal": "NeuroImage",
     "summary_he": "קישור DOI הרשום בקטלוג כמקור רקע, ללא תיאור תוכן מאומת שמאפשר לסכם ממצאים.",
     "relevance_he": "מקומו בבחינת רכיבי המודל יוכל להתברר רק לאחר אימות תוכנו.",
     "limitation_he": "אין פסקאות ראיה מאומתות או פרטי מחקר מספיקים, ולכן אין לייחס לו תוצאה חיובית.",
@@ -1256,11 +1258,15 @@
     ],
     "identifiers": {
       "pmid": [],
-      "pmcid": [],
-      "doi": []
+      "pmcid": [
+        "PMC9916355"
+      ],
+      "doi": [
+        "10.3390/ijerph20032537"
+      ]
     },
-    "year": "",
-    "journal": "",
+    "year": "2023",
+    "journal": "Int J Environ Res Public Health",
     "summary_he": "בניסוי אקראי ב־71 אנשים, שעה יומית של מיינדפולנס במשך שבוע שיפרה חיוניות כוללת יותר מפעילות אירובית בבחירה עצמית. היתרון הכולל נשמר גם במעקב שבוע נוסף, אך היתרון המיידי בתת־מדד האנרגיה לבדו לא היה מובהק.",
     "relevance_he": "מסייע לחקור שינוי בחיוניות רחבה בזמן קצר ואת שימורו מעבר לסיום האימון.",
     "limitation_he": "מדגם נוחות ודיווח עצמי, עם הבדלים בתנאי הפעילות ובגיל; המשך תרגול במעקב לא אומת.",
@@ -1270,7 +1276,7 @@
   {
     "id": 52,
     "title": "Effectiveness of meditation for fatigue management: Insight from a comprehensive systematic review and meta-analysis.",
-    "url": "https://europepmc.org/article/MED/39244428",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39244428/",
     "principles": [
       "P3",
       "P7"
@@ -2700,7 +2706,7 @@
   },
   {
     "id": 108,
-    "title": "The Effect of Slow-Paced Breathing on Cardiovascular and Emotion Functions: A Meta-Analysis and Systematic Review | Mindfulness | Springer Nature Link",
+    "title": "The Effect of Slow-Paced Breathing on Cardiovascular and Emotion Functions: A Meta-Analysis and Systematic Review",
     "url": "https://link.springer.com/article/10.1007/s12671-023-02294-2",
     "principles": [
       "P4",
@@ -2723,7 +2729,7 @@
   },
   {
     "id": 109,
-    "title": "Intentional Slow Breathing Versus Spontaneous Breathing During Mindfulness Meditation Differentially Affects Electroencephalographic Oscillations and Skin Conductance | Mindfulness | Springer Nature Link",
+    "title": "Intentional Slow Breathing Versus Spontaneous Breathing During Mindfulness Meditation Differentially Affects Electroencephalographic Oscillations and Skin Conductance",
     "url": "https://link.springer.com/article/10.1007/s12671-026-02883-x",
     "principles": [
       "P4",
