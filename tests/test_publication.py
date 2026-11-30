@@ -34,6 +34,35 @@ FIELD_INSIGHT = TEXT1[3]
 APPROVED_COMPONENTS_PARAGRAPH = 'אחרי עבודת הנשימה הפעילה בא שלב קצר של חיבור בדמיון לילד הפנימי, ואז שהייה בדממה. שלושת החלקים האלה עובדים ברצף אחד, לא כתרגילים נפרדים.'
 REMOVED_COMPONENTS_PREFIX = 'לב האימון הוא להכיר שקט עמוק'
 
+# Approved 2026-11-30 daily-quiet, S011 and S072 wording, kept verbatim.
+DAILY_QUIET_PARAGRAPH = (
+    'שיחה קשה יכולה לדרוש מאיתנו דריכות וקשב. כשהיא נגמרת, אפשר להמשיך לנהל אותה בראש, '
+    'או לחזור להיות פנויים למה שקורה עכשיו. זה אחד המקומות שבהם האימון מכוון לשינוי: '
+    'להיות מעורבים כשצריך, ולדעת לחזור לשקט כשכבר אין במה לטפל.'
+)
+REMOVED_DAILY_QUIET_SENTENCE = (
+    'שקט כזה נותן מקום לנינוחות בגוף, לשמחה ולחיוניות גם בתוך יום פעיל.'
+)
+S011_RELEVANCE_BEFORE = (
+    'מסייע לחקור את התיאום בין גוף למוח במהלך למידה חוזרת של מצב רגוע.'
+)
+S011_RELEVANCE_AFTER = (
+    'מסייע לחקור את התיאום בין גוף למוח במהלך חמישה ימי אימון, בהשוואה להרפיה.'
+)
+S072_FINDING_BEFORE = (
+    'עשרה שבועות אחרי החזרה, ריטריט או חופשה שכללה מדיטציה נקשרו לפחות עייפות '
+    'ולרווחה טובה יותר מחופשה ללא מדיטציה.'
+)
+S072_FINDING_AFTER = (
+    'עשרה שבועות אחרי החזרה, אצל מתרגלי מדיטציה מנוסים, ריטריט או חופשה שכללה מדיטציה '
+    'נקשרו לפחות עייפות ולרווחה טובה יותר מחופשה ללא מדיטציה.'
+)
+S072_PARAGRAPH_AFTER = (
+    'במחקר שהשווה ריטריטים וחופשות, ' + S072_FINDING_AFTER + ' '
+    'בחזרה לשגרה מתברר ההבדל בין הפוגה להרגל חדש. '
+    'לשם מכוונת החזרתיות בדממה חיה: שהשקט יהיה נגיש גם ביום רגיל.'
+)
+
 # Locked page-level results disclaimer. Counts come from scripts/build.py
 # RESULT_GROUPS and the existing on-page captions/notes, never from invented n values.
 EXPECTED_RESULTS_DISCLAIMER = (
@@ -295,6 +324,45 @@ class ApprovedPublicationTests(unittest.TestCase):
         self.assertEqual(parsed.paragraphs.count(APPROVED_COMPONENTS_PARAGRAPH), 1)
         self.assertNotIn(REMOVED_COMPONENTS_PREFIX, home)
         self.assertFalse(any(REMOVED_COMPONENTS_PREFIX in p for p in parsed.paragraphs))
+
+    def test_daily_quiet_section_has_approved_wording_without_deleted_sentence(self):
+        home = (self.output / 'index.html').read_text()
+        section = home.split('שקט שנגיש גם ביומיום</h2>', 1)[1].split('<h2', 1)[0]
+        self.assertIn(f'<p>{DAILY_QUIET_PARAGRAPH}</p>', section)
+        self.assertIn('לחזור לשקט', section)
+        self.assertNotIn('לחזור למנוחה', section)
+        self.assertNotIn(REMOVED_DAILY_QUIET_SENTENCE, home)
+        parsed = ParagraphText()
+        parsed.feed(home)
+        self.assertEqual(parsed.paragraphs.count(DAILY_QUIET_PARAGRAPH), 1)
+
+    def test_s011_relevance_he_is_approved_on_published_detail_page(self):
+        by_id = {r['id']: r for r in self.records}
+        self.assertEqual(by_id[11]['relevance_he'], S011_RELEVANCE_AFTER)
+        detail = (self.output / 'research/s011/index.html').read_text()
+        self.assertEqual(detail.count(f'<p>{S011_RELEVANCE_AFTER}</p>'), 1)
+        self.assertNotIn(S011_RELEVANCE_BEFORE, detail)
+        self.assertNotIn(S011_RELEVANCE_BEFORE, (self.output / 'assets/research.json').read_text())
+
+    def test_s072_citation_paragraph_names_experienced_meditators(self):
+        home = (self.output / 'index.html').read_text()
+        parsed = ParagraphText()
+        parsed.feed(home)
+        citation = [p for p in parsed.paragraphs if 'מחקר שהשווה ריטריטים וחופשות' in p]
+        self.assertEqual(citation, [S072_PARAGRAPH_AFTER])
+        self.assertIn('אצל מתרגלי מדיטציה מנוסים', citation[0])
+        self.assertNotIn(S072_FINDING_BEFORE, home)
+
+    def test_text2_paragraph_and_sources_line_stay_byte_identical(self):
+        home = (self.output / 'index.html').read_text()
+        expected = ('<p>' + TEXT2.replace(
+            'קישור ל-/research/', '<a href="research/">קישור ל-/research/</a>'
+        ) + '\n(מקורות: S108, S010, S051, S074, S072)</p>')
+        self.assertEqual(home.count(expected), 1)
+        section = home.split('מה אומר המחקר</h2>', 1)[1].split('<h2', 1)[0].strip()
+        self.assertEqual(section, expected)
+        self.assertIn('אצל מתרגלים מנוסים,', section)
+        self.assertNotIn('אצל מתרגלי מדיטציה מנוסים', section)
 
     def test_model_opener_and_single_generated_source_list(self):
         model = (self.output / 'model/index.html').read_text()
